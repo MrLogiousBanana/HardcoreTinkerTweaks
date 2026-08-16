@@ -14,7 +14,8 @@
     "HarvestTiersMixin",
     "JadeSimpleToolHandlerMixin",
     "TetraConfigSchematicMixin",
-    "MaterialStoreMixin"
+    "MaterialStoreMixin",
+    "ItemModularHandheldMixin"
   ],
   "client": [],
   "injectors": {

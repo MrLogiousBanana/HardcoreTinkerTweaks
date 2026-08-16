@@ -170,15 +170,23 @@ public abstract class TetraConfigSchematicMixin {
             return "metal".equals(category) || "gem".equals(category) || "misc".equals(category) || "rod".equals(category);
         }
 
-        // 5. Guards & Pommels: Metals, Bones, Wood, Gems, Leather/Fibre (No ordinary stone)
-        if (isGuard() || isPommel()) {
-            if ("stone".equals(category)) {
+        // 5. Guards: Metals, Bones, Gems, Forged materials (NO wood, NO stone, NO flint)
+        if (isGuard()) {
+            if ("stone".equals(category) || "wood".equals(category) || matKey.contains("flint")) {
                 return false;
             }
             return true;
         }
 
-        // 6. Bindings: Fibre & Skin (and metal bolt)
+        // 6. Pommels: Metals, Bones, Wood, Gems, Leather/Fibre (No ordinary stone)
+        if (isPommel()) {
+            if ("stone".equals(category) || matKey.contains("flint")) {
+                return false;
+            }
+            return true;
+        }
+
+        // 7. Bindings: Fibre & Skin (and metal bolt)
         if (isBinding()) {
             if ("stone".equals(category) || "wood".equals(category)) {
                 return false;
@@ -238,10 +246,20 @@ public abstract class TetraConfigSchematicMixin {
             }
         }
 
-        // 5. Reject stone for guards and pommels
-        if (isGuard() || isPommel()) {
+        // 5. Reject stone, flint, and wood for guards
+        if (isGuard()) {
             if (itemName.contains("cobble") || itemName.contains("granite") || itemName.contains("diorite") ||
-                itemName.contains("andesite") || itemName.contains("blackstone")) {
+                itemName.contains("andesite") || itemName.contains("blackstone") || itemName.contains("flint") ||
+                itemName.contains("wood") || itemName.contains("plank") || itemName.contains("log")) {
+                cir.setReturnValue(Optional.empty());
+                return;
+            }
+        }
+
+        // 6. Reject stone for pommels
+        if (isPommel()) {
+            if (itemName.contains("cobble") || itemName.contains("granite") || itemName.contains("diorite") ||
+                itemName.contains("andesite") || itemName.contains("blackstone") || itemName.contains("flint")) {
                 cir.setReturnValue(Optional.empty());
                 return;
             }
