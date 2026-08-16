@@ -1,0 +1,270 @@
+package com.tinkerstweaks.mixins;
+
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import se.mickelus.tetra.module.schematic.ConfigSchematic;
+import se.mickelus.tetra.module.schematic.OutcomeDefinition;
+import se.mickelus.tetra.module.schematic.OutcomePreview;
+import se.mickelus.tetra.module.schematic.SchematicDefinition;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Mixin(value = ConfigSchematic.class, remap = false)
+public abstract class TetraConfigSchematicMixin {
+
+    @Shadow
+    private SchematicDefinition definition;
+
+    private boolean isExemptSlot() {
+        if (this.definition == null || this.definition.slots == null) return false;
+        for (String slot : this.definition.slots) {
+            if (slot != null) {
+                if (slot.startsWith("bow/") || slot.startsWith("crossbow/") || 
+                    slot.startsWith("shield/") || slot.startsWith("toolbelt/") || 
+                    slot.startsWith("holo/")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean isHammer() {
+        if (this.definition == null) return false;
+        String key = this.definition.key != null ? this.definition.key.toLowerCase() : "";
+        String locKey = this.definition.localizationKey != null ? this.definition.localizationKey.toLowerCase() : "";
+        return key.contains("hammer") || locKey.contains("hammer");
+    }
+
+    private boolean isButt() {
+        if (this.definition == null) return false;
+        String key = this.definition.key != null ? this.definition.key.toLowerCase() : "";
+        return key.contains("butt");
+    }
+
+    private boolean isFuller() {
+        if (this.definition == null) return false;
+        String key = this.definition.key != null ? this.definition.key.toLowerCase() : "";
+        return key.contains("fuller");
+    }
+
+    private boolean isBlade() {
+        if (this.definition == null || isExemptSlot() || isHammer() || isButt() || isFuller()) return false;
+        String key = this.definition.key != null ? this.definition.key.toLowerCase() : "";
+        if (this.definition.slots != null) {
+            for (String s : this.definition.slots) {
+                if (s != null && s.contains("blade")) return true;
+            }
+        }
+        return key.contains("blade") || key.contains("machete") || key.contains("knife") || key.contains("stonecutter");
+    }
+
+    private boolean isToolHead() {
+        if (this.definition == null || isExemptSlot() || isHammer() || isButt() || isFuller() || isBlade()) return false;
+        if (this.definition.slots != null) {
+            for (String s : this.definition.slots) {
+                if (s != null && (s.contains("head") || s.contains("double/head"))) return true;
+            }
+        }
+        String key = this.definition.key != null ? this.definition.key.toLowerCase() : "";
+        return key.contains("pickaxe") || key.contains("axe") || key.contains("shovel") || 
+               key.contains("hoe") || key.contains("claw") || key.contains("sickle") || 
+               key.contains("adze") || key.contains("extractor") || key.contains("earthpiercer") || 
+               key.contains("spear") || key.contains("trident");
+    }
+
+    private boolean isHandle() {
+        if (this.definition == null || isExemptSlot()) return false;
+        String key = this.definition.key != null ? this.definition.key.toLowerCase() : "";
+        if (key.contains("handle") || key.contains("hilt")) return true;
+        if (this.definition.slots != null) {
+            for (String s : this.definition.slots) {
+                if (s != null && (s.contains("handle") || s.contains("hilt"))) return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isGuard() {
+        if (this.definition == null || isExemptSlot()) return false;
+        String key = this.definition.key != null ? this.definition.key.toLowerCase() : "";
+        if (key.contains("guard") || key.contains("ring")) return true;
+        if (this.definition.slots != null) {
+            for (String s : this.definition.slots) {
+                if (s != null && s.contains("guard")) return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isPommel() {
+        if (this.definition == null || isExemptSlot()) return false;
+        String key = this.definition.key != null ? this.definition.key.toLowerCase() : "";
+        if (key.contains("pommel") || key.contains("counterweight") || key.contains("grip_loop")) return true;
+        if (this.definition.slots != null) {
+            for (String s : this.definition.slots) {
+                if (s != null && s.contains("pommel")) return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isBinding() {
+        if (this.definition == null || isExemptSlot()) return false;
+        String key = this.definition.key != null ? this.definition.key.toLowerCase() : "";
+        if (key.contains("binding") || key.contains("strap")) return true;
+        if (this.definition.slots != null) {
+            for (String s : this.definition.slots) {
+                if (s != null && s.contains("binding")) return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isAllowedMaterial(String category, String matKey) {
+        if (isExemptSlot() || isHammer()) {
+            return true; // No restrictions for exempted slots or hammers
+        }
+
+        category = category != null ? category.toLowerCase() : "";
+        matKey = matKey != null ? matKey.toLowerCase() : "";
+
+        // 1. Handles: Strictly Organics (wood, bone, rod)
+        if (isHandle()) {
+            if ("metal".equals(category) || "stone".equals(category) || "gem".equals(category)) {
+                return false;
+            }
+            return "wood".equals(category) || "bone".equals(category) || "rod".equals(category) || "fibre".equals(category);
+        }
+
+        // 2. Fuller / Кровосток & Butt / Обух: Strictly Metals & Forged Beam
+        if (isFuller() || isButt()) {
+            if (matKey.contains("forged_beam") || matKey.contains("forged_mesh")) {
+                return true;
+            }
+            return "metal".equals(category);
+        }
+
+        // 3. Combat Blades / Клинки: Metals, Gems, Forged Items (No stone, No flint, No wood, No bone)
+        if (isBlade()) {
+            if ("stone".equals(category) || "wood".equals(category) || "bone".equals(category)) {
+                return false;
+            }
+            return "metal".equals(category) || "gem".equals(category) || "misc".equals(category) || "rod".equals(category);
+        }
+
+        // 4. Working Tool Heads / Оголовье: Flint, Metals, Gems, Forged Items (No ordinary stone, No wood, No bone)
+        if (isToolHead()) {
+            if ("stone".equals(category)) {
+                return matKey.contains("flint");
+            }
+            if ("wood".equals(category) || "bone".equals(category)) {
+                return false;
+            }
+            return "metal".equals(category) || "gem".equals(category) || "misc".equals(category) || "rod".equals(category);
+        }
+
+        // 5. Guards & Pommels: Metals, Bones, Wood, Gems, Leather/Fibre (No ordinary stone)
+        if (isGuard() || isPommel()) {
+            if ("stone".equals(category)) {
+                return false;
+            }
+            return true;
+        }
+
+        // 6. Bindings: Fibre & Skin (and metal bolt)
+        if (isBinding()) {
+            if ("stone".equals(category) || "wood".equals(category)) {
+                return false;
+            }
+            return true;
+        }
+
+        return true;
+    }
+
+    @Inject(method = "getOutcomeFromMaterial", at = @At("HEAD"), cancellable = true)
+    private void tinkerstweaks_filterOutcome(ItemStack stack, int slotIndex, CallbackInfoReturnable<Optional<OutcomeDefinition>> cir) {
+        if (stack.isEmpty() || this.definition == null || isExemptSlot() || isHammer()) {
+            return;
+        }
+
+        String itemName = stack.getItem().getDescriptionId().toLowerCase();
+
+        // 1. Reject metals for handles
+        if (isHandle()) {
+            if (itemName.contains("ingot") || itemName.contains("nugget") || itemName.contains("metal") || 
+                itemName.contains("raw_") || itemName.contains("diamond") || itemName.contains("emerald")) {
+                cir.setReturnValue(Optional.empty());
+                return;
+            }
+        }
+
+        // 2. Reject non-metals for Fuller and Butt
+        if (isFuller() || isButt()) {
+            if (itemName.contains("wood") || itemName.contains("plank") || itemName.contains("log") || 
+                itemName.contains("bone") || itemName.contains("stone") || itemName.contains("cobble")) {
+                cir.setReturnValue(Optional.empty());
+                return;
+            }
+        }
+
+        // 3. Reject stone, flint, wood, bone for Combat Blades
+        if (isBlade()) {
+            if (itemName.contains("cobble") || itemName.contains("granite") || itemName.contains("diorite") ||
+                itemName.contains("andesite") || itemName.contains("blackstone") || itemName.contains("flint") ||
+                itemName.contains("wood") || itemName.contains("plank") || itemName.contains("log") || itemName.contains("bone")) {
+                cir.setReturnValue(Optional.empty());
+                return;
+            }
+        }
+
+        // 4. Reject ordinary stone, wood, bone for Tool Heads (allow flint)
+        if (isToolHead()) {
+            if (itemName.contains("cobble") || itemName.contains("granite") || itemName.contains("diorite") ||
+                itemName.contains("andesite") || itemName.contains("blackstone") || itemName.contains("stone_bricks") ||
+                itemName.contains("wood") || itemName.contains("plank") || itemName.contains("log") || itemName.contains("bone")) {
+                cir.setReturnValue(Optional.empty());
+                return;
+            }
+        }
+
+        // 5. Reject stone for guards and pommels
+        if (isGuard() || isPommel()) {
+            if (itemName.contains("cobble") || itemName.contains("granite") || itemName.contains("diorite") ||
+                itemName.contains("andesite") || itemName.contains("blackstone")) {
+                cir.setReturnValue(Optional.empty());
+                return;
+            }
+        }
+    }
+
+    @Inject(method = "getPreviews", at = @At("RETURN"), cancellable = true)
+    private void tinkerstweaks_filterPreviews(ItemStack target, String slot, CallbackInfoReturnable<OutcomePreview[]> cir) {
+        OutcomePreview[] previews = cir.getReturnValue();
+        if (previews == null || previews.length == 0 || isExemptSlot() || isHammer()) return;
+
+        List<OutcomePreview> filtered = new ArrayList<>();
+        for (OutcomePreview preview : previews) {
+            if (preview == null) continue;
+
+            String cat = preview.category != null ? preview.category.toLowerCase() : "";
+            String matKey = preview.variantKey != null ? preview.variantKey : "";
+            if (matKey.contains("/")) {
+                matKey = matKey.substring(matKey.lastIndexOf('/') + 1);
+            }
+            matKey = matKey.toLowerCase();
+
+            if (isAllowedMaterial(cat, matKey)) {
+                filtered.add(preview);
+            }
+        }
+        cir.setReturnValue(filtered.toArray(new OutcomePreview[0]));
+    }
+}
