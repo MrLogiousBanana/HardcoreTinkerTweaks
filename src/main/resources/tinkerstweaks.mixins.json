@@ -13,7 +13,8 @@
     "MaterialCastingRecipeMixin",
     "HarvestTiersMixin",
     "JadeSimpleToolHandlerMixin",
-    "TetraConfigSchematicMixin"
+    "TetraConfigSchematicMixin",
+    "MaterialStoreMixin"
   ],
   "client": [],
   "injectors": {
