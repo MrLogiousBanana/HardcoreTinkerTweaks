@@ -1,0 +1,98 @@
+{
+  "itemGroup.tinkerstweaks.ingredients": "Ингредиенты Tinker Tweaks",
+
+  "message.tinkerstweaks.level_up": "Ваш инструмент %s повысил свой уровень добычи!",
+  "message.tinkerstweaks.modifier_lost": "Модификатор заточки был сброшен из-за модификации деталей инструмента!",
+  "tooltip.tinkerstweaks.vanilla_nerfed": "§c⚠ Используется только для крафта",
+
+  "modifier.tinkerstweaks.honed_flint": "Заточка (Кремень)",
+  "modifier.tinkerstweaks.honed_flint.flavor": "Инструмент адаптирован к кремневым породам",
+  "modifier.tinkerstweaks.honed_flint.description": "Уровень инструмента повышен до Кремня. Теперь способен добывать медь и уголь.",
+
+  "modifier.tinkerstweaks.honed_stone": "Заточка (Медь)",
+  "modifier.tinkerstweaks.honed_stone.flavor": "Инструмент адаптирован к медным рудам",
+  "modifier.tinkerstweaks.honed_stone.description": "Уровень инструмента повышен до Меди. Теперь способен добывать железо, свинец, лазурит, алюминий и серебро.",
+
+  "modifier.tinkerstweaks.honed_iron": "Заточка (Железо)",
+  "modifier.tinkerstweaks.honed_iron.flavor": "Инструмент адаптирован к железу",
+  "modifier.tinkerstweaks.honed_iron.description": "Уровень инструмента повышен до Железа. Теперь способен добывать золото, никель, цинк, олово и глубинный сланец.",
+
+  "modifier.tinkerstweaks.honed_tin": "Заточка (Бронза)",
+  "modifier.tinkerstweaks.honed_tin.flavor": "Инструмент адаптирован к плотным сплавам",
+  "modifier.tinkerstweaks.honed_tin.description": "Уровень инструмента повышен до Бронзы. Теперь способен добывать обсидиан, редстоун и все глубинные руды.",
+
+  "modifier.tinkerstweaks.honed_gold": "Заточка (Бронза)",
+  "modifier.tinkerstweaks.honed_gold.flavor": "Инструмент адаптирован к плотным сплавам",
+  "modifier.tinkerstweaks.honed_gold.description": "Уровень инструмента повышен до Бронзы. Теперь способен добывать обсидиан, редстоун и все глубинные руды.",
+
+  "modifier.tinkerstweaks.honed_diamond": "Заточка (Алюмит)",
+  "modifier.tinkerstweaks.honed_diamond.flavor": "Инструмент стал прочнее алмаза",
+  "modifier.tinkerstweaks.honed_diamond.description": "Уровень инструмента повышен до Алюмитового. Теперь способен добывать алмазы, изумруды, уран и платину.",
+
+  "modifier.tinkerstweaks.honed_cobalt": "Заточка (Кобальт)",
+  "modifier.tinkerstweaks.honed_cobalt.flavor": "Инструмент пробивает адские породы",
+  "modifier.tinkerstweaks.honed_cobalt.description": "Уровень инструмента повышен до Кобальтового. Теперь способен добывать кобальт и древние обломки.",
+
+  "modifier.tinkerstweaks.honed_netherite": "Заточка (Незерит)",
+  "modifier.tinkerstweaks.honed_netherite.flavor": "Легендарная заточка",
+  "modifier.tinkerstweaks.honed_netherite.description": "Максимальный уровень добычи. Ничто не устоит перед этим инструментом.",
+
+  "modifier.tinkerstweaks.old_friend": "Старый друг",
+  "modifier.tinkerstweaks.old_friend.flavor": "Привет из старых добрых версий",
+  "modifier.tinkerstweaks.old_friend.description": "Ностальгическая прочность и опыт: увеличивает скорость добычи классических блоков и руд на +20%!",
+
+  "item.tinkerstweaks.alumite_ingot": "Алюмитовый слиток",
+  "item.tinkerstweaks.alumite_nugget": "Алюмитовый кусочек",
+  "block.tinkerstweaks.alumite_block": "Алюмитовый блок",
+  "fluid_type.tinkerstweaks.molten_alumite": "Расплавленный алюмит",
+  "fluid.tinkerstweaks.molten_alumite": "Расплавленный алюмит",
+  "fluid.tinkerstweaks.flowing_molten_alumite": "Расплавленный алюмит",
+  "block.tinkerstweaks.molten_alumite": "Расплавленный алюмит",
+  "item.tinkerstweaks.molten_alumite_bucket": "Ведро расплавленного алюмита",
+  "material.tinkerstweaks.alumite": "Алюмит",
+  "material.tconstruct.alumite": "Алюмит",
+  "fluid.tconstruct.molten_alumite": "Расплавленный алюмит",
+
+  "item.tinkerstweaks.tetra_blade_blank_cast": "Форма для лезвия Tetra",
+  "item.tinkerstweaks.tetra_head_blank_cast": "Форма для навершия Tetra",
+  "item.tinkerstweaks.tetra_handle_blank_cast": "Форма для рукояти Tetra",
+
+  "item.tinkerstweaks.assembly_part": "Сборочная деталь",
+  "item.tinkerstweaks.assembly_part.tooltip": "Используется для сборки и починки инструментов (%s ед. прочности).",
+  "item.tinkerstweaks.assembly_part_cast": "Золотая отливка: Сборочная деталь",
+  "item.tinkerstweaks.assembly_part_sand_cast": "Песчаная форма: Сборочная деталь",
+  "item.tinkerstweaks.assembly_part_red_sand_cast": "Красная песчаная форма: Сборочная деталь",
+  "pattern.tinkerstweaks.assembly_part": "Сборочная деталь",
+  "stat.tinkerstweaks.assembly_part": "Сборочная деталь",
+
+  "item.tconstruct.repair_kit": "Сборочный комплект",
+  "pattern.tconstruct.repair_kit": "Сборочный комплект",
+  "item.tconstruct.repair_kit_cast": "Золотая отливка: Сборочный комплект",
+  "item.tconstruct.repair_kit_sand_cast": "Песчаная форма: Сборочный комплект",
+  "item.tconstruct.repair_kit_red_sand_cast": "Красная песчаная форма: Сборочный комплект",
+  "stat.tconstruct.repair_kit": "Сборочный комплект",
+
+  "item.tinkers_things.large_repair_kit": "Ремонтный ящик",
+  "pattern.tinkers_things.large_repair_kit": "Ремонтный ящик",
+  "item.tinkers_things.large_repair_kit_gold_cast": "Золотая отливка: Ремонтный ящик",
+  "item.tinkers_things.large_repair_kit_sand_cast": "Песчаная форма: Ремонтный ящик",
+  "item.tinkers_things.large_repair_kit_red_sand_cast": "Красная песчаная форма: Ремонтный ящик",
+  "stat.tinkers_things.large_repair_kit": "Ремонтный ящик",
+
+  "stat.tconstruct.harvest_tier.wood": "Базовый",
+  "stat.tconstruct.harvest_tier.minecraft.wood": "Базовый",
+  "stat.tconstruct.harvest_tier.flint": "Кремень",
+  "stat.tconstruct.harvest_tier.tinkerstweaks.flint": "Кремень",
+  "stat.tconstruct.harvest_tier.stone": "Медь",
+  "stat.tconstruct.harvest_tier.minecraft.stone": "Медь",
+  "stat.tconstruct.harvest_tier.iron": "Железо",
+  "stat.tconstruct.harvest_tier.minecraft.iron": "Железо",
+  "stat.tconstruct.harvest_tier.tin": "Бронза",
+  "stat.tconstruct.harvest_tier.tinkerstweaks.tin": "Бронза",
+  "stat.tconstruct.harvest_tier.diamond": "Алюмит",
+  "stat.tconstruct.harvest_tier.minecraft.diamond": "Алюмит",
+  "stat.tconstruct.harvest_tier.cobalt": "Кобальт",
+  "stat.tconstruct.harvest_tier.tinkerstweaks.cobalt": "Кобальт",
+  "stat.tconstruct.harvest_tier.netherite": "Незерит",
+  "stat.tconstruct.harvest_tier.minecraft.netherite": "Незерит"
+}

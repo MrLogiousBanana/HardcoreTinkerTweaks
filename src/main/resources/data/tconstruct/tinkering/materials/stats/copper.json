@@ -1,0 +1,13 @@
+{
+  "stats": {
+    "tconstruct:handle": null,
+    "tconstruct:binding": null,
+    "tconstruct:grip": null,
+    "tconstruct:head": {
+      "durability": 210,
+      "melee_attack": 0.5,
+      "mining_speed": 5.0,
+      "mining_tier": "tinkerstweaks:flint"
+    }
+  }
+}

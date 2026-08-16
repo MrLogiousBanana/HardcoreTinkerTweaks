@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:casting_table",
+  "cast": {
+    "item": "minecraft:bucket"
+  },
+  "cast_consumed": true,
+  "fluid": {
+    "name": "tinkerstweaks:molten_alumite",
+    "amount": 1000
+  },
+  "result": "tinkerstweaks:molten_alumite_bucket",
+  "cooling_time": 200
+}

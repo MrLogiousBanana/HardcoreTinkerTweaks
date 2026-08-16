@@ -1,0 +1,25 @@
+{
+  "item.tconstruct.repair_kit": "Сборочный комплект",
+  "pattern.tconstruct.repair_kit": "Сборочный комплект",
+  "item.tconstruct.repair_kit_cast": "Золотая отливка: Сборочный комплект",
+  "item.tconstruct.repair_kit_sand_cast": "Песчаная форма: Сборочный комплект",
+  "item.tconstruct.repair_kit_red_sand_cast": "Красная песчаная форма: Сборочный комплект",
+  "stat.tconstruct.repair_kit": "Сборочный комплект",
+
+  "stat.tconstruct.harvest_tier.wood": "Базовый",
+  "stat.tconstruct.harvest_tier.minecraft.wood": "Базовый",
+  "stat.tconstruct.harvest_tier.flint": "Кремень",
+  "stat.tconstruct.harvest_tier.tinkerstweaks.flint": "Кремень",
+  "stat.tconstruct.harvest_tier.stone": "Медь",
+  "stat.tconstruct.harvest_tier.minecraft.stone": "Медь",
+  "stat.tconstruct.harvest_tier.iron": "Железо",
+  "stat.tconstruct.harvest_tier.minecraft.iron": "Железо",
+  "stat.tconstruct.harvest_tier.tin": "Бронза",
+  "stat.tconstruct.harvest_tier.tinkerstweaks.tin": "Бронза",
+  "stat.tconstruct.harvest_tier.diamond": "Алюмит",
+  "stat.tconstruct.harvest_tier.minecraft.diamond": "Алюмит",
+  "stat.tconstruct.harvest_tier.cobalt": "Кобальт",
+  "stat.tconstruct.harvest_tier.tinkerstweaks.cobalt": "Кобальт",
+  "stat.tconstruct.harvest_tier.netherite": "Незерит",
+  "stat.tconstruct.harvest_tier.minecraft.netherite": "Незерит"
+}

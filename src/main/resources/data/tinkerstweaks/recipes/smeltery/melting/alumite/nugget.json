@@ -1,0 +1,12 @@
+{
+    "ingredient":  {
+                       "item":  "tinkerstweaks:alumite_nugget"
+                   },
+    "time":  17,
+    "result":  {
+                   "fluid":  "tinkerstweaks:molten_alumite",
+                   "amount":  10
+               },
+    "type":  "tconstruct:melting",
+    "temperature":  1300
+}

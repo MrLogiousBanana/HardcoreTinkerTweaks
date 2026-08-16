@@ -1,0 +1,14 @@
+{
+  "type": "tconstruct:ore_melting",
+  "ingredient": {
+    "tag": "forge:storage_blocks/raw_iron"
+  },
+  "result": {
+    "amount": 810,
+    "tag": "forge:molten_iron"
+  },
+  "byproducts": [],
+  "temperature": 800,
+  "time": 361,
+  "rate": "metal"
+}

@@ -1,0 +1,9 @@
+{
+    "fluid":  {
+                  "tag":  "forge:molten_alumite",
+                  "amount":  810
+              },
+    "result":  "tinkerstweaks:alumite_block",
+    "cooling_time":  180,
+    "type":  "tconstruct:casting_basin"
+}

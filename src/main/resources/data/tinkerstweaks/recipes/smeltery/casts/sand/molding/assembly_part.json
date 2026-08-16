@@ -1,0 +1,10 @@
+{
+  "type": "tconstruct:molding_table",
+  "material": {
+    "tag": "forge:sand"
+  },
+  "pattern": {
+    "item": "tinkerstweaks:assembly_part"
+  },
+  "result": "tinkerstweaks:assembly_part_sand_cast"
+}

@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:ancient_debris",
+    {"id": "#forge:ores/ancient_debris", "required": false},
+    {"id": "#forge:ores/ostrum", "required": false},
+    {"id": "#forge:ores/regalium", "required": false},
+    {"id": "#forge:ores/draconium", "required": false}
+  ],
+  "remove": [
+    "tconstruct:cobalt_ore",
+    "minecraft:diamond_ore",
+    "minecraft:deepslate_diamond_ore",
+    "minecraft:diamond_block",
+    "minecraft:emerald_ore",
+    "minecraft:deepslate_emerald_ore",
+    "minecraft:emerald_block",
+    {"id": "#forge:ores/cobalt", "required": false},
+    {"id": "#forge:ores/uranium", "required": false},
+    {"id": "#forge:ores/platinum", "required": false}
+  ]
+}

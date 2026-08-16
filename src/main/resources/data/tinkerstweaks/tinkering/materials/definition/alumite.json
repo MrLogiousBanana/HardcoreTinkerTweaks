@@ -1,0 +1,9 @@
+{
+  "color": "e860e0",
+  "craftable": false,
+  "tier": 3,
+  "sortOrder": 35,
+  "fallbacks": [
+    "metal"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+    "ingredient":  {
+                       "item":  "tinkerstweaks:alumite_ingot"
+                   },
+    "time":  50,
+    "result":  {
+                   "fluid":  "tinkerstweaks:molten_alumite",
+                   "amount":  90
+               },
+    "type":  "tconstruct:melting",
+    "temperature":  1300
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "tinkerstweaks:item/clay_bucket/normal_inner",
+    "layer1": "tinkerstweaks:item/clay_bucket/normal_cover"
+  }
+}

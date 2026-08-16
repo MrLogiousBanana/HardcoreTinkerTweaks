@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.tinkerstweaks.mixins",
+  "plugin": "com.tinkerstweaks.mixins.TinkersTweaksMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "tinkerstweaks.refmap.json",
+  "mixins": [
+    "MeltingModuleInventoryMixin",
+    "MaterialManagerMixin",
+    "MaterialStatsManagerMixin",
+    "PartRecipeMixin",
+    "MaterialCastingRecipeMixin",
+    "HarvestTiersMixin",
+    "JadeSimpleToolHandlerMixin",
+    "TetraConfigSchematicMixin",
+    "TetraRepairSchematicMixin",
+    "OutcomeMaterialAccessor",
+    "TetraOutcomeMaterialMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

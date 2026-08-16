@@ -1,0 +1,98 @@
+{
+  "itemGroup.tinkerstweaks.ingredients": "Tinker Tweaks Ingredients",
+
+  "message.tinkerstweaks.level_up": "Your %s has increased its mining level!",
+  "message.tinkerstweaks.modifier_lost": "Mining level modifier was reset due to tool part modification!",
+  "tooltip.tinkerstweaks.vanilla_nerfed": "§c⚠ Crafting Material Only",
+
+  "modifier.tinkerstweaks.honed_flint": "Honed (Flint)",
+  "modifier.tinkerstweaks.honed_flint.flavor": "Tool adapted to flint deposits",
+  "modifier.tinkerstweaks.honed_flint.description": "Tool level increased to Flint. Capable of mining copper and coal.",
+
+  "modifier.tinkerstweaks.honed_stone": "Honed (Copper)",
+  "modifier.tinkerstweaks.honed_stone.flavor": "Tool adapted to copper ores",
+  "modifier.tinkerstweaks.honed_stone.description": "Tool level increased to Copper. Capable of mining iron, lead, lapis, aluminum and silver.",
+
+  "modifier.tinkerstweaks.honed_iron": "Honed (Iron)",
+  "modifier.tinkerstweaks.honed_iron.flavor": "Tool adapted to iron ores",
+  "modifier.tinkerstweaks.honed_iron.description": "Tool level increased to Iron. Capable of mining gold, nickel, zinc, tin and deepslate.",
+
+  "modifier.tinkerstweaks.honed_tin": "Honed (Bronze)",
+  "modifier.tinkerstweaks.honed_tin.flavor": "Tool adapted to dense alloys",
+  "modifier.tinkerstweaks.honed_tin.description": "Tool level increased to Bronze. Capable of mining obsidian, redstone and deepslate ores.",
+
+  "modifier.tinkerstweaks.honed_gold": "Honed (Bronze)",
+  "modifier.tinkerstweaks.honed_gold.flavor": "Tool adapted to dense alloys",
+  "modifier.tinkerstweaks.honed_gold.description": "Tool level increased to Bronze. Capable of mining obsidian, redstone and deepslate ores.",
+
+  "modifier.tinkerstweaks.honed_diamond": "Honed (Alumite)",
+  "modifier.tinkerstweaks.honed_diamond.flavor": "Tool harder than diamond",
+  "modifier.tinkerstweaks.honed_diamond.description": "Tool level increased to Alumite. Capable of mining diamonds, emeralds, cobalt, uranium and platinum.",
+
+  "modifier.tinkerstweaks.honed_cobalt": "Honed (Cobalt)",
+  "modifier.tinkerstweaks.honed_cobalt.flavor": "Tool punches through netherrocks",
+  "modifier.tinkerstweaks.honed_cobalt.description": "Tool level increased to Cobalt. Capable of mining ancient debris and netherite.",
+
+  "modifier.tinkerstweaks.honed_netherite": "Honed (Netherite)",
+  "modifier.tinkerstweaks.honed_netherite.flavor": "Legendary sharpness",
+  "modifier.tinkerstweaks.honed_netherite.description": "Maximum harvest level. Nothing can withstand this tool.",
+
+  "modifier.tinkerstweaks.old_friend": "Old Friend",
+  "modifier.tinkerstweaks.old_friend.flavor": "Greetings from the good old days",
+  "modifier.tinkerstweaks.old_friend.description": "Nostalgic precision: Increases mining speed of classic blocks and ores by +20%!",
+
+  "item.tinkerstweaks.alumite_ingot": "Alumite Ingot",
+  "item.tinkerstweaks.alumite_nugget": "Alumite Nugget",
+  "block.tinkerstweaks.alumite_block": "Alumite Block",
+  "fluid_type.tinkerstweaks.molten_alumite": "Molten Alumite",
+  "fluid.tinkerstweaks.molten_alumite": "Molten Alumite",
+  "fluid.tinkerstweaks.flowing_molten_alumite": "Molten Alumite",
+  "block.tinkerstweaks.molten_alumite": "Molten Alumite",
+  "item.tinkerstweaks.molten_alumite_bucket": "Molten Alumite Bucket",
+  "material.tinkerstweaks.alumite": "Alumite",
+  "material.tconstruct.alumite": "Alumite",
+  "fluid.tconstruct.molten_alumite": "Molten Alumite",
+
+  "item.tinkerstweaks.tetra_blade_blank_cast": "Tetra Blade Blank Cast",
+  "item.tinkerstweaks.tetra_head_blank_cast": "Tetra Head Blank Cast",
+  "item.tinkerstweaks.tetra_handle_blank_cast": "Tetra Handle Blank Cast",
+
+  "item.tinkerstweaks.assembly_part": "Assembly Part",
+  "item.tinkerstweaks.assembly_part.tooltip": "Can be used in a crafting table or the inventory to repair a tool, restoring %s durability.",
+  "item.tinkerstweaks.assembly_part_cast": "Assembly Part Cast",
+  "item.tinkerstweaks.assembly_part_sand_cast": "Sand Cast: Assembly Part",
+  "item.tinkerstweaks.assembly_part_red_sand_cast": "Red Sand Cast: Assembly Part",
+  "pattern.tinkerstweaks.assembly_part": "Assembly Part",
+  "stat.tinkerstweaks.assembly_part": "Assembly Part",
+
+  "item.tconstruct.repair_kit": "Assembly Kit",
+  "pattern.tconstruct.repair_kit": "Assembly Kit",
+  "item.tconstruct.repair_kit_cast": "Assembly Kit Cast",
+  "item.tconstruct.repair_kit_sand_cast": "Sand Cast: Assembly Kit",
+  "item.tconstruct.repair_kit_red_sand_cast": "Red Sand Cast: Assembly Kit",
+  "stat.tconstruct.repair_kit": "Assembly Kit",
+
+  "item.tinkers_things.large_repair_kit": "Repair Crate",
+  "pattern.tinkers_things.large_repair_kit": "Repair Crate",
+  "item.tinkers_things.large_repair_kit_gold_cast": "Repair Crate Cast",
+  "item.tinkers_things.large_repair_kit_sand_cast": "Sand Cast: Repair Crate",
+  "item.tinkers_things.large_repair_kit_red_sand_cast": "Red Sand Cast: Repair Crate",
+  "stat.tinkers_things.large_repair_kit": "Repair Crate",
+
+  "stat.tconstruct.harvest_tier.wood": "Basic",
+  "stat.tconstruct.harvest_tier.minecraft.wood": "Basic",
+  "stat.tconstruct.harvest_tier.flint": "Flint",
+  "stat.tconstruct.harvest_tier.tinkerstweaks.flint": "Flint",
+  "stat.tconstruct.harvest_tier.stone": "Copper",
+  "stat.tconstruct.harvest_tier.minecraft.stone": "Copper",
+  "stat.tconstruct.harvest_tier.iron": "Iron",
+  "stat.tconstruct.harvest_tier.minecraft.iron": "Iron",
+  "stat.tconstruct.harvest_tier.tin": "Bronze",
+  "stat.tconstruct.harvest_tier.tinkerstweaks.tin": "Bronze",
+  "stat.tconstruct.harvest_tier.diamond": "Alumite",
+  "stat.tconstruct.harvest_tier.minecraft.diamond": "Alumite",
+  "stat.tconstruct.harvest_tier.cobalt": "Cobalt",
+  "stat.tconstruct.harvest_tier.tinkerstweaks.cobalt": "Cobalt",
+  "stat.tconstruct.harvest_tier.netherite": "Netherite",
+  "stat.tconstruct.harvest_tier.minecraft.netherite": "Netherite"
+}

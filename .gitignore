@@ -1,0 +1,36 @@
+# eclipse
+bin
+*.launch
+.settings
+.metadata
+.classpath
+.project
+
+# idea
+out
+*.ipr
+*.iws
+*.iml
+.idea
+
+# gradle
+build
+.gradle
+
+# classes & scripts
+*.class
+*.py
+*.ps1
+cfr.jar
+
+# temporary extraction folders
+temp*/
+tc_extract/
+tc_stats_extract/
+exported_textures/
+testdir/
+
+# other
+eclipse
+run
+forge*changelog.txt

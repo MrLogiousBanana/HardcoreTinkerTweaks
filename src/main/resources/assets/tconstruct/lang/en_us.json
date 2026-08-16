@@ -1,0 +1,25 @@
+{
+  "item.tconstruct.repair_kit": "Assembly Kit",
+  "pattern.tconstruct.repair_kit": "Assembly Kit",
+  "item.tconstruct.repair_kit_cast": "Assembly Kit Cast",
+  "item.tconstruct.repair_kit_sand_cast": "Sand Cast: Assembly Kit",
+  "item.tconstruct.repair_kit_red_sand_cast": "Red Sand Cast: Assembly Kit",
+  "stat.tconstruct.repair_kit": "Assembly Kit",
+
+  "stat.tconstruct.harvest_tier.wood": "Basic",
+  "stat.tconstruct.harvest_tier.minecraft.wood": "Basic",
+  "stat.tconstruct.harvest_tier.flint": "Flint",
+  "stat.tconstruct.harvest_tier.tinkerstweaks.flint": "Flint",
+  "stat.tconstruct.harvest_tier.stone": "Copper",
+  "stat.tconstruct.harvest_tier.minecraft.stone": "Copper",
+  "stat.tconstruct.harvest_tier.iron": "Iron",
+  "stat.tconstruct.harvest_tier.minecraft.iron": "Iron",
+  "stat.tconstruct.harvest_tier.tin": "Bronze",
+  "stat.tconstruct.harvest_tier.tinkerstweaks.tin": "Bronze",
+  "stat.tconstruct.harvest_tier.diamond": "Alumite",
+  "stat.tconstruct.harvest_tier.minecraft.diamond": "Alumite",
+  "stat.tconstruct.harvest_tier.cobalt": "Cobalt",
+  "stat.tconstruct.harvest_tier.tinkerstweaks.cobalt": "Cobalt",
+  "stat.tconstruct.harvest_tier.netherite": "Netherite",
+  "stat.tconstruct.harvest_tier.minecraft.netherite": "Netherite"
+}
