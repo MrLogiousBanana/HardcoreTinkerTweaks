@@ -135,12 +135,12 @@ public abstract class TetraConfigSchematicMixin {
         category = category != null ? category.toLowerCase() : "";
         matKey = matKey != null ? matKey.toLowerCase() : "";
 
-        // 1. Handles: Strictly Organics (wood, bone, rod)
+        // 1. Handles: Blacklist (Disallow metal, stone, flint, gem) -> Allow all organics & other materials!
         if (isHandle()) {
-            if ("metal".equals(category) || "stone".equals(category) || "gem".equals(category)) {
+            if ("metal".equals(category) || "stone".equals(category) || "gem".equals(category) || matKey.contains("flint")) {
                 return false;
             }
-            return "wood".equals(category) || "bone".equals(category) || "rod".equals(category) || "fibre".equals(category);
+            return true;
         }
 
         // 2. Fuller / Кровосток & Butt / Обух: Strictly Metals & Forged Beam
@@ -197,10 +197,13 @@ public abstract class TetraConfigSchematicMixin {
 
         String itemName = stack.getItem().getDescriptionId().toLowerCase();
 
-        // 1. Reject metals for handles
+        // 1. Reject metals, gems, stone, and flint for handles (Blacklist)
         if (isHandle()) {
             if (itemName.contains("ingot") || itemName.contains("nugget") || itemName.contains("metal") || 
-                itemName.contains("raw_") || itemName.contains("diamond") || itemName.contains("emerald")) {
+                itemName.contains("raw_") || itemName.contains("diamond") || itemName.contains("emerald") ||
+                itemName.contains("stone") || itemName.contains("cobble") || itemName.contains("granite") ||
+                itemName.contains("diorite") || itemName.contains("andesite") || itemName.contains("flint") ||
+                itemName.contains("blackstone") || itemName.contains("obsidian")) {
                 cir.setReturnValue(Optional.empty());
                 return;
             }
