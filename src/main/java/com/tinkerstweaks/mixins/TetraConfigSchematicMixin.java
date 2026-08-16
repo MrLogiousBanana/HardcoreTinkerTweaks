@@ -127,9 +127,17 @@ public abstract class TetraConfigSchematicMixin {
         return false;
     }
 
+    private static boolean isAncientTetraMaterial(String str) {
+        if (str == null) return false;
+        String s = str.toLowerCase();
+        return s.contains("forged_") || s.contains("vent_plate") || s.contains("combustion")
+                || s.contains("stabilizer") || s.contains("fracture") || s.contains("chilling")
+                || s.contains("insulator") || s.contains("quicklatch") || s.contains("ancient");
+    }
+
     private boolean isAllowedMaterial(String category, String matKey) {
-        if (isExemptSlot() || isHammer()) {
-            return true; // No restrictions for exempted slots or hammers
+        if (isExemptSlot() || isHammer() || isAncientTetraMaterial(matKey)) {
+            return true; // No restrictions for exempted slots, hammers, or ancient Tetra materials
         }
 
         category = category != null ? category.toLowerCase() : "";
@@ -204,6 +212,9 @@ public abstract class TetraConfigSchematicMixin {
         }
 
         String itemName = stack.getItem().getDescriptionId().toLowerCase();
+        if (isAncientTetraMaterial(itemName)) {
+            return; // Never ban ancient/forged Tetra components!
+        }
 
         // 1. Reject metals, gems, stone, and flint for handles (Blacklist)
         if (isHandle()) {
