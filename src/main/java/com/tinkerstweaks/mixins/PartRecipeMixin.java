@@ -49,14 +49,21 @@ public class PartRecipeMixin {
                         String matIdStr = mat.getId().toString().toLowerCase();
                         String matPath = mat.getId().getPath().toLowerCase();
 
-                        // 1. Flint restrictions: Small Blade, Broad Blade, Broad Axe, Hammer Head, Large Plate, Adze Head, Tough Handle
+                        // 1. Rock restrictions: No stone parts in Part Builder at all
+                        if (matIdStr.contains("rock") || matPath.contains("rock") || matPath.contains("stone")) {
+                            if (!matPath.contains("flint") && !matIdStr.contains("flint")) {
+                                return true;
+                            }
+                        }
+
+                        // 2. Flint restrictions: Small Blade, Broad Blade, Broad Axe, Hammer Head, Large Plate, Adze Head, Tough Handle
                         if (matIdStr.contains("flint") || matPath.contains("flint")) {
                             if (DISALLOWED_FLINT_PARTS.contains(partName)) {
                                 return true;
                             }
                         }
 
-                        // 2. Wood & Bone restrictions: Tool Binding & Tough Binding
+                        // 3. Wood & Bone restrictions: Tool Binding & Tough Binding
                         if (partName.equals("tool_binding") || partName.equals("tough_binding")) {
                             if (MaterialConstants.ALLOWED_HANDLE_MATERIALS.contains(matPath) || matPath.endsWith("_wood") || matPath.endsWith("_bone") || matPath.contains("wood") || matPath.contains("bone")) {
                                 return true;
