@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "tinkerstweaks:item/red_sand_cast/assembly_part"
-  }
-}

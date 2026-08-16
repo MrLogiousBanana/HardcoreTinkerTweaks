@@ -74,28 +74,6 @@ public class RegistryHandler {
             MOLTEN_ALUMITE_TYPE, MOLTEN_ALUMITE_SOURCE, MOLTEN_ALUMITE_FLOWING)
             .bucket(MOLTEN_ALUMITE_BUCKET).block(MOLTEN_ALUMITE_BLOCK);
 
-    public static final RegistryObject<Item> TETRA_BLADE_BLANK_CAST = ITEMS.register("tetra_blade_blank_cast",
-            () -> new Item(new Item.Properties().stacksTo(1)));
-
-    public static final RegistryObject<Item> TETRA_HEAD_BLANK_CAST = ITEMS.register("tetra_head_blank_cast",
-            () -> new Item(new Item.Properties().stacksTo(1)));
-
-    public static final RegistryObject<Item> TETRA_HANDLE_BLANK_CAST = ITEMS.register("tetra_handle_blank_cast",
-            () -> new Item(new Item.Properties().stacksTo(1)));
-
-    // Assembly Part (Single repair kit / 1 ingot value)
-    public static final RegistryObject<Item> ASSEMBLY_PART = ITEMS.register("assembly_part",
-            () -> new slimeknights.tconstruct.tools.item.RepairKitItem(new Item.Properties(), 1.0f));
-
-    public static final RegistryObject<Item> ASSEMBLY_PART_CAST = ITEMS.register("assembly_part_cast",
-            () -> new Item(new Item.Properties().stacksTo(1)));
-
-    public static final RegistryObject<Item> ASSEMBLY_PART_SAND_CAST = ITEMS.register("assembly_part_sand_cast",
-            () -> new Item(new Item.Properties().stacksTo(1)));
-
-    public static final RegistryObject<Item> ASSEMBLY_PART_RED_SAND_CAST = ITEMS.register("assembly_part_red_sand_cast",
-            () -> new Item(new Item.Properties().stacksTo(1)));
-
     public static final net.minecraft.world.item.Tier TINKERS_FLINT = new net.minecraftforge.common.ForgeTier(
             1, 100, 4.0f, 1.0f, 10, 
             net.minecraft.tags.BlockTags.create(new net.minecraft.resources.ResourceLocation("tinkerstweaks", "needs_flint_tool")),
@@ -131,30 +109,8 @@ public class RegistryHandler {
             event.accept(ALUMITE_NUGGET);
             event.accept(ALUMITE_BLOCK_ITEM);
             event.accept(MOLTEN_ALUMITE_BUCKET);
-            event.accept(TETRA_BLADE_BLANK_CAST);
-            event.accept(TETRA_HEAD_BLANK_CAST);
-            event.accept(TETRA_HANDLE_BLANK_CAST);
-            event.accept(ASSEMBLY_PART_CAST);
-            event.accept(ASSEMBLY_PART_SAND_CAST);
-            event.accept(ASSEMBLY_PART_RED_SAND_CAST);
-            if (ASSEMBLY_PART.get() instanceof slimeknights.tconstruct.library.tools.part.IMaterialItem partItem) {
-                partItem.addVariants(event::accept, "");
-            }
         } else if (event.getTabKey() == net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES || event.getTabKey() == net.minecraft.world.item.CreativeModeTabs.FOOD_AND_DRINKS) {
             event.accept(MOLTEN_ALUMITE_BUCKET);
-            event.accept(ASSEMBLY_PART_CAST);
-            event.accept(ASSEMBLY_PART_SAND_CAST);
-            event.accept(ASSEMBLY_PART_RED_SAND_CAST);
-            if (ASSEMBLY_PART.get() instanceof slimeknights.tconstruct.library.tools.part.IMaterialItem partItem) {
-                partItem.addVariants(event::accept, "");
-            }
-        }
-
-        String tabStr = event.getTabKey().location().toString();
-        if (tabStr.contains("parts") || tabStr.contains("tconstruct") || tabStr.contains("tetra")) {
-            if (ASSEMBLY_PART.get() instanceof slimeknights.tconstruct.library.tools.part.IMaterialItem partItem) {
-                partItem.addVariants(event::accept, "");
-            }
         }
     }
 }

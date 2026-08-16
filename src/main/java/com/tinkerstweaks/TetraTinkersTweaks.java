@@ -14,7 +14,7 @@ public class TetraTinkersTweaks {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public TetraTinkersTweaks() {
-        IEventBus modEventBus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         com.tinkerstweaks.registry.RegistryHandler.registerTiers();
         com.tinkerstweaks.registry.RegistryHandler.init(modEventBus);
@@ -26,9 +26,6 @@ public class TetraTinkersTweaks {
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
-        LOGGER.info("Tetra & Tinkers Tweaks Setup Started");
-        if (net.minecraftforge.fml.ModList.get().isLoaded("tetra")) {
-            event.enqueueWork(com.tinkerstweaks.compat.TetraMaterialSyncHandler::init);
-        }
+        LOGGER.info("Tinkers Tweaks Setup Started");
     }
 }

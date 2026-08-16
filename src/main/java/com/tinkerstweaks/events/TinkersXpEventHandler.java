@@ -351,18 +351,6 @@ public class TinkersXpEventHandler {
                 }
             }
         }
-
-        // Temporary fast honing progression for Tetra tools (max 3 blocks to full hone)
-        if (net.minecraftforge.fml.ModList.get().isLoaded("tetra")) {
-            try {
-                if (tool.getItem() instanceof se.mickelus.tetra.items.modular.IModularItem modularItem) {
-                    int honeLimit = modularItem.getHoningLimit(tool);
-                    int boost = Math.max(1, (honeLimit / 3) + 1);
-                    modularItem.tickHoningProgression(player, tool, boost);
-                    modularItem.tickProgression(player, tool, boost);
-                }
-            } catch (Throwable ignored) {}
-        }
     }
 
     @SubscribeEvent
