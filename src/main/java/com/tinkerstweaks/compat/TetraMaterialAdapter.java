@@ -9,39 +9,27 @@ import java.util.Map;
 public class TetraMaterialAdapter {
 
     /**
-     * Automatic mathematical Tier-to-Tier bridge from old 5-level scale to Iguana 8-tier ladder.
-     * 
-     * Old Scale:
-     * 0: Wood
-     * 1: Stone / Gold
-     * 2: Iron
-     * 3: Diamond
-     * 4: Netherite
-     * 
-     * Iguana 8-Tier Ladder:
-     * 0: minecraft:wood (Wood)
-     * 1: tinkerstweaks:flint (Flint)
-     * 2: minecraft:stone (Copper / Stone)
-     * 3: minecraft:iron (Iron)
-     * 4: tinkerstweaks:tin (Bronze)
-     * 5: minecraft:diamond (Alumite / Diamond)
-     * 6: tinkerstweaks:cobalt (Cobalt)
-     * 7: minecraft:netherite (Netherite)
+     * Aligns Tetra material toolLevel with the 8-tier Iguana ladder without double-shifting.
+     *
+     * In Tetra 1.20.1, MaterialData.Deserializer already resolves string toolLevels (e.g.
+     * "minecraft:stone", "minecraft:iron", "tinkerstweaks:tin") via TierSortingRegistry and
+     * stores them as 1-based indices into TierHelper.tiers (wood=1, flint=2, stone=3, iron=4,
+     * tin=5, diamond=6, cobalt=7, netherite=8). ItemModularHandheld.getHarvestTier then converts
+     * back to the 0-based TierHelper index with (toolLevel - 1).
+     *
+     * Remapping those already-resolved values through the legacy 5-tier scale caused copper/iron/gold
+     * to jump to Alumite/Netherite. We only ensure any "flint" material maps to Tier 1 (toolLevel=2).
      */
     public static void adapt(MaterialData mat) {
         if (mat == null) return;
 
-        // 1. Map toolLevel automatically by tier index
-        mat.toolLevel = mapTierIndex(mat.toolLevel, mat.key);
-
-        // 2. Map required tool levels (e.g. required hammer level) automatically
-        if (mat.requiredTools != null) {
-            adaptToolData(mat.requiredTools);
+        if (mat.key != null && mat.key.toLowerCase().contains("flint") && mat.toolLevel > 0) {
+            mat.toolLevel = 2; // 1-based toolLevel -> getHarvestTier() returns 1 (tinkerstweaks:flint)
         }
     }
 
     public static int mapTierIndex(int oldTier, String key) {
-        // Special case: Flint is strictly Tier 1 in Iguana progression
+        // Legacy helper kept for compatibility: maps 0-based old 5-tier indices to 0-based 8-tier indices
         if (key != null && key.toLowerCase().contains("flint")) {
             return 1;
         }
