@@ -3,8 +3,7 @@
   "minVersion": "0.8",
   "package": "com.tinkerstweaks.mixins",
   "plugin": "com.tinkerstweaks.mixins.TinkersTweaksMixinPlugin",
-  "compatibilityLevel": "JAVA_17",
-  "refmap": "tinkerstweaks.refmap.json",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
     "MeltingModuleInventoryMixin",
     "MaterialManagerMixin",

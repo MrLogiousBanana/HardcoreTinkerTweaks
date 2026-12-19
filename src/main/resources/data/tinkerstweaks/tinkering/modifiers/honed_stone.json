@@ -7,5 +7,5 @@
       "value": "minecraft:stone"
     }
   ],
-  "tooltip_display": "always"
+  "show_in_tooltips": "always"
 }

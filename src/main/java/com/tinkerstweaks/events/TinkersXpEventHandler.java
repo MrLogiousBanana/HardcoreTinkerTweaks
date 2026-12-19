@@ -1,37 +1,50 @@
 package com.tinkerstweaks.events;
 
+import com.tinkerstweaks.TetraTinkersTweaks;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.ToolActions;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
-import com.tinkerstweaks.TetraTinkersTweaks;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
+import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.ModifierId;
+import slimeknights.tconstruct.library.tools.definition.module.material.ToolPartsHook;
+import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.tools.part.IToolPart;
-import slimeknights.tconstruct.library.tools.definition.module.material.ToolPartsHook;
-import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
+import slimeknights.tconstruct.library.tools.stat.IToolStat;
+import slimeknights.tconstruct.library.tools.stat.ToolStats;
+import slimeknights.tconstruct.library.utils.HarvestTiers;
+
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
-@Mod.EventBusSubscriber(modid = TetraTinkersTweaks.MOD_ID)
+@EventBusSubscriber(modid = TetraTinkersTweaks.MOD_ID)
 public class TinkersXpEventHandler {
     public static final String NBT_XP_KEY = "tinkers_xp";
     public static final String NBT_FULL_TIER_KEY = "tinkers_full_tier_applied";
+    public static final String NBT_LAST_MATERIALS_KEY = "tinkers_last_materials";
 
     private static final Set<String> CLASSIC_BLOCK_PATHS = Set.of(
         "stone", "cobblestone", "mossy_cobblestone", "smooth_stone",
@@ -49,76 +62,79 @@ public class TinkersXpEventHandler {
         "oak_planks", "birch_planks", "spruce_planks", "jungle_planks", "acacia_planks", "dark_oak_planks", "mangrove_planks", "cherry_planks"
     );
 
+    private static CompoundTag readCustomTag(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+    }
+
+    private static void updateCustomTag(ItemStack stack, Consumer<CompoundTag> updater) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, updater);
+    }
+
+    private static String nextTierName(String path) {
+        return switch (path) {
+            case "wood" -> "flint";
+            case "flint" -> "stone";
+            case "stone" -> "iron";
+            case "iron" -> "tin";
+            case "tin" -> "diamond";
+            case "diamond" -> "cobalt";
+            case "cobalt" -> "netherite";
+            default -> null;
+        };
+    }
+
     public static boolean isClassicBlock(BlockState state) {
-        if (state.is(Tags.Blocks.ORES) || state.is(Tags.Blocks.COBBLESTONE) || state.is(Tags.Blocks.STONE)
-                || state.is(Tags.Blocks.SANDSTONE) || state.is(Tags.Blocks.GRAVEL) || state.is(Tags.Blocks.NETHERRACK)
-                || state.is(Tags.Blocks.END_STONES) || state.is(Tags.Blocks.OBSIDIAN)) {
+        if (state.is(Tags.Blocks.ORES) || state.is(Tags.Blocks.COBBLESTONES) || state.is(Tags.Blocks.STONES)
+                || state.is(Tags.Blocks.SANDSTONE_BLOCKS) || state.is(Tags.Blocks.GRAVELS) || state.is(Tags.Blocks.NETHERRACKS)
+                || state.is(Tags.Blocks.END_STONES) || state.is(Tags.Blocks.OBSIDIANS)) {
             return true;
         }
-        ResourceLocation id = ForgeRegistries.BLOCKS.getKey(state.getBlock());
-        if (id != null) {
-            String path = id.getPath();
-            return CLASSIC_BLOCK_PATHS.contains(path) || path.contains("ore") || path.contains("stone") || path.contains("cobble") || path.contains("log") || path.contains("plank");
-        }
-        return false;
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        String path = id.getPath();
+        return CLASSIC_BLOCK_PATHS.contains(path) || path.contains("ore") || path.contains("stone") || path.contains("cobble") || path.contains("log") || path.contains("plank");
     }
 
     public static boolean isPickadze(ItemStack tool) {
         if (tool.isEmpty()) return false;
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(tool.getItem());
-        return id != null && id.toString().equals("tconstruct:pickadze");
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(tool.getItem());
+        return id.toString().equals("tconstruct:pickadze");
     }
 
     public static boolean isOreBlock(BlockState state) {
         if (state.is(Tags.Blocks.ORES)) return true;
-        ResourceLocation blockId = ForgeRegistries.BLOCKS.getKey(state.getBlock());
-        if (blockId != null) {
-            String path = blockId.getPath();
-            return path.contains("ore") || path.contains("ancient_debris");
-        }
-        return false;
+        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        String path = blockId.getPath();
+        return path.contains("ore") || path.contains("ancient_debris");
     }
 
     public static boolean isPickaxeTool(ItemStack tool) {
         if (tool.isEmpty()) return false;
         if (isPickadze(tool)) return false;
-        if (tool.canPerformAction(ToolActions.PICKAXE_DIG)) {
+        if (tool.canPerformAction(ItemAbilities.PICKAXE_DIG)) {
             return true;
         }
-        return tool.is(net.minecraft.tags.ItemTags.PICKAXES);
+        return tool.is(ItemTags.PICKAXES);
     }
 
     public static void ensureNonPickaxeHasFullTier(ItemStack tool) {
         if (tool.isEmpty() || !tool.getItem().getClass().getName().contains("tconstruct")) return;
         if (isPickaxeTool(tool)) return;
 
-        CompoundTag tag = tool.getOrCreateTag();
+        CompoundTag tag = readCustomTag(tool);
         if (tag.getBoolean(NBT_FULL_TIER_KEY)) return;
 
         try {
             ToolStack toolStack = ToolStack.from(tool);
-            slimeknights.tconstruct.library.tools.stat.IToolStat<?> harvestTierStat = slimeknights.tconstruct.library.tools.stat.ToolStats.HARVEST_TIER;
-            Object currentTierObj = toolStack.getStats().get((slimeknights.tconstruct.library.tools.stat.IToolStat<Object>) harvestTierStat);
-            
-            if (currentTierObj instanceof net.minecraft.world.item.Tier currentTier) {
-                ResourceLocation tierId = net.minecraftforge.common.TierSortingRegistry.getName(currentTier);
-                if (tierId != null) {
-                    String path = tierId.getPath();
-                    String nextTierStr = switch (path) {
-                        case "wood" -> "flint";
-                        case "flint" -> "stone";
-                        case "stone" -> "iron";
-                        case "iron" -> "tin";
-                        case "tin" -> "diamond";
-                        case "diamond" -> "cobalt";
-                        case "cobalt" -> "netherite";
-                        default -> null;
-                    };
+            @SuppressWarnings("unchecked")
+            Object currentTierObj = toolStack.getStats().get((IToolStat<Object>) (IToolStat<?>) ToolStats.HARVEST_TIER);
 
+            if (currentTierObj instanceof Tier currentTier) {
+                ResourceLocation tierId = HarvestTiers.getId(currentTier);
+                if (tierId != null) {
+                    String nextTierStr = nextTierName(tierId.getPath());
                     if (nextTierStr != null) {
-                        String modName = "tinkerstweaks:honed_" + nextTierStr;
-                        slimeknights.tconstruct.library.modifiers.ModifierId honedId = new slimeknights.tconstruct.library.modifiers.ModifierId(modName);
-                        slimeknights.tconstruct.library.tools.nbt.ModifierNBT.Builder builder = slimeknights.tconstruct.library.tools.nbt.ModifierNBT.builder();
+                        ModifierId honedId = new ModifierId(TetraTinkersTweaks.MOD_ID, "honed_" + nextTierStr);
+                        ModifierNBT.Builder builder = ModifierNBT.builder();
                         builder.add(toolStack.getUpgrades());
                         builder.add(honedId, 1);
                         toolStack.setUpgrades(builder.build());
@@ -126,7 +142,7 @@ public class TinkersXpEventHandler {
                     }
                 }
             }
-            tag.putBoolean(NBT_FULL_TIER_KEY, true);
+            updateCustomTag(tool, t -> t.putBoolean(NBT_FULL_TIER_KEY, true));
         } catch (Exception ignored) {}
     }
 
@@ -171,7 +187,7 @@ public class TinkersXpEventHandler {
     }
 
     @SubscribeEvent
-    public static void onLivingHurt(LivingHurtEvent event) {
+    public static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
         if (event.getSource().getEntity() instanceof Player player) {
             ItemStack tool = player.getMainHandItem();
             if (!tool.isEmpty() && tool.getItem().getClass().getName().contains("tconstruct")) {
@@ -185,9 +201,7 @@ public class TinkersXpEventHandler {
                         }
                     }
                     if (hasRock) {
-                        // Force 1.0 damage (fist damage)
                         event.setAmount(1.0F);
-                        // Shatter the tool completely
                         shatterStoneTool(player, tool);
                     }
                 } catch (Exception ignored) {}
@@ -234,182 +248,170 @@ public class TinkersXpEventHandler {
         ItemStack tool = player.getMainHandItem();
 
         boolean isTinkersTool = tool.getItem().getClass().getName().contains("tconstruct");
-        if (isTinkersTool) {
-            // Check Pickadze mining ore -> destroy with zero drops
-            if (isPickadze(tool) && isOreBlock(event.getState())) {
-                if (event.getLevel() instanceof Level level) {
-                    level.destroyBlock(event.getPos(), false, player);
+        if (!isTinkersTool) return;
+
+        // Check Pickadze mining ore -> destroy with zero drops
+        if (isPickadze(tool) && isOreBlock(event.getState())) {
+            if (event.getLevel() instanceof Level level) {
+                level.destroyBlock(event.getPos(), false, player);
+            }
+            event.setCanceled(true);
+            return;
+        }
+
+        // Auto-upgrade non-pickaxe tools immediately on server
+        ensureNonPickaxeHasFullTier(tool);
+
+        // Leveling progression is exclusive to pickaxes
+        if (!isPickaxeTool(tool)) return;
+
+        try {
+            ToolStack toolStackForCheck = ToolStack.from(tool);
+            String currentMaterials = toolStackForCheck.getMaterials().toString();
+            CompoundTag tag = readCustomTag(tool);
+            String lastMaterials = tag.getString(NBT_LAST_MATERIALS_KEY);
+            if (!lastMaterials.isEmpty() && !lastMaterials.equals(currentMaterials)) {
+                updateCustomTag(tool, t -> {
+                    t.putInt(NBT_XP_KEY, 0);
+                    t.putString(NBT_LAST_MATERIALS_KEY, currentMaterials);
+                });
+                ModifierNBT.Builder builder = ModifierNBT.builder();
+                boolean dropped = false;
+                for (ModifierEntry entry : toolStackForCheck.getUpgrades().getModifiers()) {
+                    if (!entry.getId().toString().contains("honed_")) {
+                        builder.add(entry);
+                    } else {
+                        dropped = true;
+                    }
                 }
-                event.setCanceled(true);
+                if (dropped) {
+                    toolStackForCheck.setUpgrades(builder.build());
+                    toolStackForCheck.rebuildStats();
+                    player.displayClientMessage(Component.translatable("message.tinkerstweaks.modifier_lost").withStyle(ChatFormatting.RED), true);
+                }
                 return;
             }
+            updateCustomTag(tool, t -> t.putString(NBT_LAST_MATERIALS_KEY, currentMaterials));
+        } catch (Exception e) {
+            TetraTinkersTweaks.LOGGER.error("Failed to check materials", e);
+        }
 
-            // Auto-upgrade non-pickaxe tools immediately on server
-            ensureNonPickaxeHasFullTier(tool);
-
-            // Leveling progression is exclusive to pickaxes
-            if (isPickaxeTool(tool)) {
-                try {
-                    ToolStack toolStackForCheck = ToolStack.from(tool);
-                    String currentMaterials = toolStackForCheck.getMaterials().toString();
-                    CompoundTag tag = tool.getOrCreateTag();
-                    String lastMaterials = tag.getString("tinkers_last_materials");
-                    if (!lastMaterials.isEmpty() && !lastMaterials.equals(currentMaterials)) {
-                        tag.putInt(NBT_XP_KEY, 0);
-                        slimeknights.tconstruct.library.tools.nbt.ModifierNBT.Builder builder = slimeknights.tconstruct.library.tools.nbt.ModifierNBT.builder();
-                        boolean dropped = false;
-                        for (slimeknights.tconstruct.library.modifiers.ModifierEntry entry : toolStackForCheck.getUpgrades().getModifiers()) {
-                            if (!entry.getId().toString().contains("honed_")) {
-                                builder.add(entry);
-                            } else {
-                                dropped = true;
-                            }
-                        }
-                        if (dropped) {
-                            toolStackForCheck.setUpgrades(builder.build());
-                            toolStackForCheck.rebuildStats();
-                            player.displayClientMessage(Component.translatable("message.tinkerstweaks.modifier_lost").withStyle(ChatFormatting.RED), true);
-                        }
-                        tag.putString("tinkers_last_materials", currentMaterials);
-                        return; 
+        try {
+            ToolStack dbgTool = ToolStack.from(tool);
+            int currentXpCheck = readCustomTag(tool).getInt(NBT_XP_KEY);
+            if (currentXpCheck >= 3) {
+                boolean hasHoned = false;
+                for (ModifierEntry entry : dbgTool.getUpgrades().getModifiers()) {
+                    if (entry.getId().toString().contains("honed_")) {
+                        hasHoned = true;
+                        break;
                     }
-                    tag.putString("tinkers_last_materials", currentMaterials);
-                } catch (Exception e) {
-                    TetraTinkersTweaks.LOGGER.error("Failed to check materials", e);
                 }
-
-                try {
-                    ToolStack dbgTool = ToolStack.from(tool);
-                    CompoundTag tag = tool.getOrCreateTag();
-                    int currentXpCheck = tag.getInt(NBT_XP_KEY);
-                    if (currentXpCheck >= 3) {
-                        boolean hasHoned = false;
-                        for (slimeknights.tconstruct.library.modifiers.ModifierEntry entry : dbgTool.getUpgrades().getModifiers()) {
-                            if (entry.getId().toString().contains("honed_")) {
-                                hasHoned = true;
-                                break;
-                            }
-                        }
-                        if (!hasHoned) {
-                            tag.putInt(NBT_XP_KEY, 0);
-                            if (event.getPlayer() != null) {
-                                event.getPlayer().displayClientMessage(Component.translatable("message.tinkerstweaks.modifier_lost").withStyle(ChatFormatting.RED), true);
-                            }
-                        }
-                    }
-                } catch(Exception ignored) {}
-
-                if (tool.isCorrectToolForDrops(event.getState())) {
-                    try {
-                        ToolStack toolStack = ToolStack.from(tool);
-                        int xpRequired = 3;
-                        CompoundTag tag = tool.getOrCreateTag();
-                        int currentXp = tag.getInt(NBT_XP_KEY);
-
-                        if (currentXp < xpRequired) {
-                            currentXp++;
-                            tag.putInt(NBT_XP_KEY, currentXp);
-                            player.displayClientMessage(Component.literal("XP: " + currentXp + "/" + xpRequired).withStyle(ChatFormatting.GRAY), true);
-
-                            if (currentXp >= xpRequired) {
-                                player.displayClientMessage(Component.translatable("message.tinkerstweaks.level_up", tool.getHoverName()), false);
-                                try {
-                                    slimeknights.tconstruct.library.tools.stat.IToolStat<?> harvestTierStat = slimeknights.tconstruct.library.tools.stat.ToolStats.HARVEST_TIER;
-                                    Object currentTierObj = toolStack.getStats().get((slimeknights.tconstruct.library.tools.stat.IToolStat<Object>) harvestTierStat);
-                                    String nextTierStr = "stone";
-                                    
-                                    if (currentTierObj instanceof net.minecraft.world.item.Tier currentTier) {
-                                        ResourceLocation tierId = net.minecraftforge.common.TierSortingRegistry.getName(currentTier);
-                                        if (tierId != null) {
-                                            String path = tierId.getPath();
-                                            switch (path) {
-                                                case "wood": nextTierStr = "flint"; break;
-                                                case "flint": nextTierStr = "stone"; break;
-                                                case "stone": nextTierStr = "iron"; break;
-                                                case "iron": nextTierStr = "tin"; break;
-                                                case "tin": nextTierStr = "diamond"; break;
-                                                case "diamond": nextTierStr = "cobalt"; break;
-                                                case "cobalt": nextTierStr = "netherite"; break;
-                                                default: nextTierStr = path; break;
-                                            }
-                                        }
-                                    }
-                                    
-                                    String modName = "tinkerstweaks:honed_" + nextTierStr;
-                                    slimeknights.tconstruct.library.modifiers.ModifierId honedId = new slimeknights.tconstruct.library.modifiers.ModifierId(modName);
-                                    slimeknights.tconstruct.library.tools.nbt.ModifierNBT.Builder builder = slimeknights.tconstruct.library.tools.nbt.ModifierNBT.builder();
-                                    builder.add(toolStack.getUpgrades());
-                                    builder.add(honedId, 1);
-                                    toolStack.setUpgrades(builder.build());
-                                    toolStack.rebuildStats();
-                                } catch (Exception e) {
-                                    TetraTinkersTweaks.LOGGER.error("Failed to apply Honed modifier to Tinkers tool", e);
-                                }
-                            }
-                        }
-                    } catch(Exception ignored) {}
+                if (!hasHoned) {
+                    updateCustomTag(tool, t -> t.putInt(NBT_XP_KEY, 0));
+                    player.displayClientMessage(Component.translatable("message.tinkerstweaks.modifier_lost").withStyle(ChatFormatting.RED), true);
                 }
             }
+        } catch (Exception ignored) {}
+
+        if (tool.isCorrectToolForDrops(event.getState())) {
+            try {
+                ToolStack toolStack = ToolStack.from(tool);
+                int xpRequired = 3;
+                int currentXp = readCustomTag(tool).getInt(NBT_XP_KEY);
+
+                if (currentXp < xpRequired) {
+                    int nextXp = currentXp + 1;
+                    updateCustomTag(tool, t -> t.putInt(NBT_XP_KEY, nextXp));
+                    player.displayClientMessage(Component.literal("XP: " + nextXp + "/" + xpRequired).withStyle(ChatFormatting.GRAY), true);
+
+                    if (nextXp >= xpRequired) {
+                        player.displayClientMessage(Component.translatable("message.tinkerstweaks.level_up", tool.getHoverName()), false);
+                        try {
+                            @SuppressWarnings("unchecked")
+                            Object currentTierObj = toolStack.getStats().get((IToolStat<Object>) (IToolStat<?>) ToolStats.HARVEST_TIER);
+                            String nextTierStr = "stone";
+
+                            if (currentTierObj instanceof Tier currentTier) {
+                                ResourceLocation tierId = HarvestTiers.getId(currentTier);
+                                if (tierId != null) {
+                                    String mapped = nextTierName(tierId.getPath());
+                                    nextTierStr = mapped != null ? mapped : tierId.getPath();
+                                }
+                            }
+
+                            ModifierId honedId = new ModifierId(TetraTinkersTweaks.MOD_ID, "honed_" + nextTierStr);
+                            ModifierNBT.Builder builder = ModifierNBT.builder();
+                            builder.add(toolStack.getUpgrades());
+                            builder.add(honedId, 1);
+                            toolStack.setUpgrades(builder.build());
+                            toolStack.rebuildStats();
+                        } catch (Exception e) {
+                            TetraTinkersTweaks.LOGGER.error("Failed to apply Honed modifier to Tinkers tool", e);
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
         }
     }
 
     @SubscribeEvent
-    public static void onTooltip(net.minecraftforge.event.entity.player.ItemTooltipEvent event) {
+    public static void onTooltip(ItemTooltipEvent event) {
         ItemStack tool = event.getItemStack();
         if (tool.isEmpty()) return;
         boolean isTinkersTool = tool.getItem().getClass().getName().contains("tconstruct");
-        if (isTinkersTool) {
-            try {
-                ToolStack dbgTool = ToolStack.from(tool);
-                boolean hasRock = false;
-                for (MaterialVariant mat : dbgTool.getMaterials().getList()) {
-                    if (mat.getVariant().toString().contains("rock") || String.valueOf(mat.getId()).contains("rock")) {
-                        hasRock = true;
-                        break;
-                    }
+        if (!isTinkersTool) return;
+
+        try {
+            ToolStack dbgTool = ToolStack.from(tool);
+            boolean hasRock = false;
+            for (MaterialVariant mat : dbgTool.getMaterials().getList()) {
+                if (mat.getVariant().toString().contains("rock") || String.valueOf(mat.getId()).contains("rock")) {
+                    hasRock = true;
+                    break;
                 }
-                if (hasRock) {
-                    event.getToolTip().add(Component.literal("§cХрупкое: расколется при атаке").withStyle(ChatFormatting.RED));
+            }
+            if (hasRock) {
+                event.getToolTip().add(Component.literal("§cХрупкое: расколется при атаке").withStyle(ChatFormatting.RED));
+            }
+
+            if (isPickaxeTool(tool)) {
+                int xpRequired = 3;
+                int currentXp = readCustomTag(tool).getInt(NBT_XP_KEY);
+                if (currentXp < xpRequired) {
+                    event.getToolTip().add(Component.literal("XP: " + currentXp + "/" + xpRequired).withStyle(ChatFormatting.GRAY));
+                } else {
+                    event.getToolTip().add(Component.literal("XP: MAX").withStyle(ChatFormatting.GOLD));
                 }
 
-                if (isPickaxeTool(tool)) {
-                    int xpRequired = 3;
-                    int currentXp = tool.hasTag() ? tool.getTag().getInt(NBT_XP_KEY) : 0;
-                    if (currentXp < xpRequired) {
-                        event.getToolTip().add(Component.literal("XP: " + currentXp + "/" + xpRequired).withStyle(ChatFormatting.GRAY));
-                    } else {
-                        event.getToolTip().add(Component.literal("XP: MAX").withStyle(ChatFormatting.GOLD));
-                    }
-
-                    List<Component> tooltip = event.getToolTip();
-                    for (int i = 0; i < tooltip.size(); i++) {
-                        String text = tooltip.get(i).getString();
-                        if (text.contains("Уровень добычи:") || text.contains("Harvest Tier:")) {
-                            try {
-                                slimeknights.tconstruct.library.tools.stat.IToolStat<?> harvestTierStat = slimeknights.tconstruct.library.tools.stat.ToolStats.HARVEST_TIER;
-                                Object currentTierObj = dbgTool.getStats().get((slimeknights.tconstruct.library.tools.stat.IToolStat<Object>) harvestTierStat);
-                                if (currentTierObj instanceof net.minecraft.world.item.Tier currentTier) {
-                                    ResourceLocation tierId = net.minecraftforge.common.TierSortingRegistry.getName(currentTier);
-                                    if (tierId != null) {
-                                        String customTierName = switch (tierId.getPath()) {
-                                            case "wood" -> "Базовый";
-                                            case "flint" -> "Кремневый";
-                                            case "stone" -> "Медный";
-                                            case "iron" -> "Железный";
-                                            case "tin" -> "Бронзовый";
-                                            case "diamond" -> "Алюмитовый";
-                                            case "cobalt" -> "Кобальтовый";
-                                            case "netherite" -> "Незеритовый";
-                                            default -> tierId.getPath();
-                                        };
-                                        tooltip.set(i, Component.literal("§7Уровень добычи: §f" + customTierName));
-                                    }
+                List<Component> tooltip = event.getToolTip();
+                for (int i = 0; i < tooltip.size(); i++) {
+                    String text = tooltip.get(i).getString();
+                    if (text.contains("Уровень добычи:") || text.contains("Harvest Tier:")) {
+                        try {
+                            @SuppressWarnings("unchecked")
+                            Object currentTierObj = dbgTool.getStats().get((IToolStat<Object>) (IToolStat<?>) ToolStats.HARVEST_TIER);
+                            if (currentTierObj instanceof Tier currentTier) {
+                                ResourceLocation tierId = HarvestTiers.getId(currentTier);
+                                if (tierId != null) {
+                                    String customTierName = switch (tierId.getPath()) {
+                                        case "wood" -> "Базовый";
+                                        case "flint" -> "Кремневый";
+                                        case "stone" -> "Медный";
+                                        case "iron" -> "Железный";
+                                        case "tin" -> "Бронзовый";
+                                        case "diamond" -> "Алюмитовый";
+                                        case "cobalt" -> "Кобальтовый";
+                                        case "netherite" -> "Незеритовый";
+                                        default -> tierId.getPath();
+                                    };
+                                    tooltip.set(i, Component.literal("§7Уровень добычи: §f" + customTierName));
                                 }
-                            } catch (Exception ignored) {}
-                        }
+                            }
+                        } catch (Exception ignored) {}
                     }
                 }
-            } catch(Exception ignored) {}
-        }
+            }
+        } catch (Exception ignored) {}
     }
 }

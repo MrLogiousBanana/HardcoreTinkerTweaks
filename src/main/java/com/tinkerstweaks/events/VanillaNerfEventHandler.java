@@ -2,6 +2,7 @@ package com.tinkerstweaks.events;
 
 import com.tinkerstweaks.TetraTinkersTweaks;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -14,17 +15,16 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.ToolActions;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 
-@Mod.EventBusSubscriber(modid = TetraTinkersTweaks.MOD_ID)
+@EventBusSubscriber(modid = TetraTinkersTweaks.MOD_ID)
 public class VanillaNerfEventHandler {
 
     /**
@@ -33,12 +33,10 @@ public class VanillaNerfEventHandler {
     public static boolean isNerfedVanillaTool(ItemStack stack) {
         if (stack.isEmpty()) return false;
         Item item = stack.getItem();
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
-        if (id != null) {
-            String namespace = id.getNamespace();
-            if ("tconstruct".equals(namespace) || "tetra".equals(namespace)) {
-                return false;
-            }
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+        String namespace = id.getNamespace();
+        if ("tconstruct".equals(namespace) || "tetra".equals(namespace)) {
+            return false;
         }
         if (item instanceof TieredItem tieredItem) {
             return tieredItem.getTier() == Tiers.WOOD ||
@@ -57,12 +55,10 @@ public class VanillaNerfEventHandler {
     public static boolean isNerfedVanillaSword(ItemStack stack) {
         if (stack.isEmpty()) return false;
         Item item = stack.getItem();
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
-        if (id != null) {
-            String namespace = id.getNamespace();
-            if ("tconstruct".equals(namespace) || "tetra".equals(namespace)) {
-                return false;
-            }
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+        String namespace = id.getNamespace();
+        if ("tconstruct".equals(namespace) || "tetra".equals(namespace)) {
+            return false;
         }
         return item instanceof SwordItem;
     }
@@ -73,12 +69,10 @@ public class VanillaNerfEventHandler {
     public static boolean isNerfedVanillaHoe(ItemStack stack) {
         if (stack.isEmpty()) return false;
         Item item = stack.getItem();
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
-        if (id != null) {
-            String namespace = id.getNamespace();
-            if ("tconstruct".equals(namespace) || "tetra".equals(namespace)) {
-                return false;
-            }
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+        String namespace = id.getNamespace();
+        if ("tconstruct".equals(namespace) || "tetra".equals(namespace)) {
+            return false;
         }
         if (item == Items.WOODEN_HOE) {
             return false; // Wooden hoe is permitted for early farming
@@ -114,7 +108,7 @@ public class VanillaNerfEventHandler {
     }
 
     @SubscribeEvent
-    public static void onLivingHurt(LivingHurtEvent event) {
+    public static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
         if (event.getSource().getEntity() instanceof Player player && !player.isCreative()) {
             ItemStack mainHand = player.getMainHandItem();
             if (isNerfedVanillaSword(mainHand)) {
@@ -127,7 +121,7 @@ public class VanillaNerfEventHandler {
 
     @SubscribeEvent
     public static void onBlockToolModification(BlockEvent.BlockToolModificationEvent event) {
-        if (event.getToolAction() == ToolActions.HOE_TILL) {
+        if (event.getItemAbility() == ItemAbilities.HOE_TILL) {
             ItemStack held = event.getHeldItemStack();
             if (isNerfedVanillaHoe(held)) {
                 // Disable tilling for non-wooden hoes

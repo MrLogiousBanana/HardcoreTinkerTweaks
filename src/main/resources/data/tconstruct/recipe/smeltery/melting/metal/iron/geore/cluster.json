@@ -1,0 +1,20 @@
+{
+  "type": "tconstruct:ore_melting",
+  "neoforge:conditions": [
+    {
+      "type": "mantle:tag_filled",
+      "tag": "c:geore_clusters/iron"
+    }
+  ],
+  "ingredient": {
+    "tag": "c:geore_clusters/iron"
+  },
+  "result": {
+    "amount": 360,
+    "tag": "c:molten_iron"
+  },
+  "byproducts": [],
+  "temperature": 800,
+  "time": 150,
+  "rate": "metal"
+}

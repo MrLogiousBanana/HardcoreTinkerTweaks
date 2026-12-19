@@ -11,7 +11,7 @@ public class TinkersTweaksJeiPlugin implements IModPlugin {
 
     @Override
     public ResourceLocation getPluginUid() {
-        return new ResourceLocation(TetraTinkersTweaks.MOD_ID, "jei_plugin");
+        return ResourceLocation.fromNamespaceAndPath(TetraTinkersTweaks.MOD_ID, "jei_plugin");
     }
 
     @Override

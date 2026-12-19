@@ -1,11 +1,10 @@
 package com.tinkerstweaks;
 
 import com.mojang.logging.LogUtils;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import com.tinkerstweaks.registry.RegistryHandler;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.slf4j.Logger;
 
 @Mod(TetraTinkersTweaks.MOD_ID)
@@ -13,19 +12,14 @@ public class TetraTinkersTweaks {
     public static final String MOD_ID = "tinkerstweaks";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public TetraTinkersTweaks() {
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-
-        com.tinkerstweaks.registry.RegistryHandler.registerTiers();
-        com.tinkerstweaks.registry.RegistryHandler.init(modEventBus);
+    public TetraTinkersTweaks(IEventBus modEventBus) {
+        RegistryHandler.registerTiers();
+        RegistryHandler.init(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
-
-        // Register ourselves for server and other game events we are interested in
-        MinecraftForge.EVENT_BUS.register(this);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
-        LOGGER.info("Tinkers Tweaks Setup Started");
+        LOGGER.info("Tinkers Tweaks (1.21.1 NeoForge) Setup Started");
     }
 }

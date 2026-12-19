@@ -1,9 +1,9 @@
 package com.tinkerstweaks.mixins;
 
 import com.tinkerstweaks.MaterialConstants;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,7 +29,7 @@ public abstract class MaterialCastingRecipeMixin extends AbstractMaterialCasting
     @Inject(method = "matches(Lslimeknights/tconstruct/library/recipe/casting/ICastingContainer;Lnet/minecraft/world/level/Level;)Z", at = @At("HEAD"), cancellable = true)
     private void onCastingMatches(ICastingContainer inv, Level level, CallbackInfoReturnable<Boolean> cir) {
         if (this.result != null) {
-            ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(this.result.asItem());
+            ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(this.result.asItem());
             if (itemId != null) {
                 String partName = itemId.getPath();
                 MaterialFluidRecipe fluidRecipe = this.getFluidRecipe(inv);

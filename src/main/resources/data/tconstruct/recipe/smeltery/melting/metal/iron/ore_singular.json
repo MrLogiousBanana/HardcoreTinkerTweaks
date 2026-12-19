@@ -1,0 +1,27 @@
+{
+  "type": "tconstruct:ore_melting",
+  "neoforge:conditions": [
+    {
+      "type": "mantle:tag_combination_filled",
+      "ignore": "tconstruct:non_singular_ore_rates",
+      "match": "c:ores/iron"
+    }
+  ],
+  "ingredient": {
+    "type": "neoforge:difference",
+    "base": {
+      "tag": "c:ores/iron"
+    },
+    "subtracted": {
+      "tag": "tconstruct:non_singular_ore_rates"
+    }
+  },
+  "result": {
+    "amount": 180,
+    "tag": "c:molten_iron"
+  },
+  "byproducts": [],
+  "temperature": 800,
+  "time": 150,
+  "rate": "metal"
+}

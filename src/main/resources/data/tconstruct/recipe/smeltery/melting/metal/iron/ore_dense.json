@@ -1,0 +1,31 @@
+{
+  "type": "tconstruct:ore_melting",
+  "neoforge:conditions": [
+    {
+      "type": "mantle:tag_combination_filled",
+      "match": [
+        "c:ores/iron",
+        "c:ore_rates/dense"
+      ]
+    }
+  ],
+  "ingredient": {
+    "type": "neoforge:intersection",
+    "children": [
+      {
+        "tag": "c:ores/iron"
+      },
+      {
+        "tag": "c:ore_rates/dense"
+      }
+    ]
+  },
+  "result": {
+    "amount": 540,
+    "tag": "c:molten_iron"
+  },
+  "byproducts": [],
+  "temperature": 800,
+  "time": 271,
+  "rate": "metal"
+}

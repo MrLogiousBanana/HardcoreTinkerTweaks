@@ -263,7 +263,7 @@ public class MaterialStatsManagerMixin {
 
     private static void putStatIfAbsent(Map statsMap, String key, Object val) {
         try {
-            ResourceLocation rlKey = new ResourceLocation(key);
+            ResourceLocation rlKey = ResourceLocation.parse(key);
             for (Object k : statsMap.keySet()) {
                 if (k != null && k.toString().equals(key)) return;
             }

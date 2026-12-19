@@ -1,0 +1,8 @@
+{
+  "replace": true,
+  "values": [
+    "#tinkerstweaks:needs_tin_tool",
+    "#minecraft:needs_diamond_tool",
+    "#tinkerstweaks:needs_cobalt_tool"
+  ]
+}

@@ -1,6 +1,6 @@
 package com.tinkerstweaks.compat;
 
-import net.minecraftforge.common.ToolAction;
+import net.neoforged.neoforge.common.ItemAbility;
 import se.mickelus.tetra.module.data.MaterialData;
 import se.mickelus.tetra.module.data.ToolData;
 
@@ -50,7 +50,7 @@ public class TetraMaterialAdapter {
 
     private static void adaptToolData(ToolData toolData) {
         if (toolData.levelMap != null) {
-            for (Map.Entry<ToolAction, Float> entry : toolData.levelMap.entrySet()) {
+            for (Map.Entry<ItemAbility, Float> entry : toolData.levelMap.entrySet()) {
                 if (entry.getValue() != null) {
                     int oldLevel = Math.round(entry.getValue());
                     entry.setValue((float) mapTierIndex(oldLevel, null));

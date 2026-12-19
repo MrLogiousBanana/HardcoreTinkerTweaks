@@ -1,0 +1,12 @@
+{
+    "cast":  {
+                 "tag":  "tconstruct:casts/multi_use/ingot"
+             },
+    "result":  "tinkerstweaks:alumite_ingot",
+    "cooling_time":  60,
+    "type":  "tconstruct:casting_table",
+    "fluid":  {
+                  "tag":  "c:molten_alumite",
+                  "amount":  90
+              }
+}

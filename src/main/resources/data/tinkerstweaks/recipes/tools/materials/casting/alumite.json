@@ -1,9 +1,0 @@
-{
-  "type": "tconstruct:material_fluid",
-  "fluid": {
-    "amount": 90,
-    "tag": "forge:molten_alumite"
-  },
-  "output": "tinkerstweaks:alumite",
-  "temperature": 1300
-}
