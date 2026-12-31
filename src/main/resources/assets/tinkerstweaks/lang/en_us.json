@@ -1,9 +1,13 @@
 {
-  "itemGroup.tinkerstweaks.ingredients": "Tinker Tweaks Ingredients",
+  "itemGroup.tinkerstweaks.ingredients": "Iguana Tinker Tweaks",
 
   "message.tinkerstweaks.level_up": "Your %s has increased its mining level!",
   "message.tinkerstweaks.modifier_lost": "Mining level modifier was reset due to tool part modification!",
+  "message.tinkerstweaks.stone_shatter": "Crack! Your stone weapon shattered on impact, dealing only a light bruise!",
   "tooltip.tinkerstweaks.vanilla_nerfed": "§c⚠ Crafting Material Only",
+  "tooltip.tinkerstweaks.fragile_stone": "Fragile: shatters on attack",
+  "tooltip.tinkerstweaks.xp_progress": "Mining XP: %s/%s",
+  "tooltip.tinkerstweaks.xp_max": "Mining XP: Honed (MAX)",
 
   "modifier.tinkerstweaks.honed_flint": "Honed (Flint)",
   "modifier.tinkerstweaks.honed_flint.flavor": "Tool adapted to flint deposits",
@@ -52,32 +56,6 @@
   "material.tinkerstweaks.alumite": "Alumite",
   "material.tconstruct.alumite": "Alumite",
   "fluid.tconstruct.molten_alumite": "Molten Alumite",
-
-  "item.tinkerstweaks.tetra_blade_blank_cast": "Tetra Blade Blank Cast",
-  "item.tinkerstweaks.tetra_head_blank_cast": "Tetra Head Blank Cast",
-  "item.tinkerstweaks.tetra_handle_blank_cast": "Tetra Handle Blank Cast",
-
-  "item.tinkerstweaks.assembly_part": "Assembly Part",
-  "item.tinkerstweaks.assembly_part.tooltip": "Can be used in a crafting table or the inventory to repair a tool, restoring %s durability.",
-  "item.tinkerstweaks.assembly_part_cast": "Assembly Part Cast",
-  "item.tinkerstweaks.assembly_part_sand_cast": "Sand Cast: Assembly Part",
-  "item.tinkerstweaks.assembly_part_red_sand_cast": "Red Sand Cast: Assembly Part",
-  "pattern.tinkerstweaks.assembly_part": "Assembly Part",
-  "stat.tinkerstweaks.assembly_part": "Assembly Part",
-
-  "item.tconstruct.repair_kit": "Assembly Kit",
-  "pattern.tconstruct.repair_kit": "Assembly Kit",
-  "item.tconstruct.repair_kit_cast": "Assembly Kit Cast",
-  "item.tconstruct.repair_kit_sand_cast": "Sand Cast: Assembly Kit",
-  "item.tconstruct.repair_kit_red_sand_cast": "Red Sand Cast: Assembly Kit",
-  "stat.tconstruct.repair_kit": "Assembly Kit",
-
-  "item.tinkers_things.large_repair_kit": "Repair Crate",
-  "pattern.tinkers_things.large_repair_kit": "Repair Crate",
-  "item.tinkers_things.large_repair_kit_gold_cast": "Repair Crate Cast",
-  "item.tinkers_things.large_repair_kit_sand_cast": "Sand Cast: Repair Crate",
-  "item.tinkers_things.large_repair_kit_red_sand_cast": "Red Sand Cast: Repair Crate",
-  "stat.tinkers_things.large_repair_kit": "Repair Crate",
 
   "stat.tconstruct.harvest_tier.wood": "Basic",
   "stat.tconstruct.harvest_tier.minecraft.wood": "Basic",

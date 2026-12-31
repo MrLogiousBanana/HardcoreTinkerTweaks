@@ -19,17 +19,6 @@ public class TinkersTweaksMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.contains("Tetra")
-                || mixinClassName.contains("OutcomeMaterial")
-                || mixinClassName.contains("MaterialStoreMixin")
-                || mixinClassName.contains("ItemModularHandheldMixin")) {
-            try {
-                Class.forName("se.mickelus.tetra.TetraMod", false, getClass().getClassLoader());
-                return true;
-            } catch (ClassNotFoundException e) {
-                return false;
-            }
-        }
         if (mixinClassName.contains("Jade")) {
             try {
                 Class.forName("snownee.jade.Jade", false, getClass().getClassLoader());

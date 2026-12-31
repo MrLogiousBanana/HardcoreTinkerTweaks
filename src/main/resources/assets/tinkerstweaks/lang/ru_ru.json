@@ -1,9 +1,13 @@
 {
-  "itemGroup.tinkerstweaks.ingredients": "Ингредиенты Tinker Tweaks",
+  "itemGroup.tinkerstweaks.ingredients": "Iguana Tinker Tweaks",
 
   "message.tinkerstweaks.level_up": "Ваш инструмент %s повысил свой уровень добычи!",
   "message.tinkerstweaks.modifier_lost": "Модификатор заточки был сброшен из-за модификации деталей инструмента!",
+  "message.tinkerstweaks.stone_shatter": "Крак! Каменное оружие разлетелось на куски при ударе, нанеся лишь легкий ушиб!",
   "tooltip.tinkerstweaks.vanilla_nerfed": "§c⚠ Используется только для крафта",
+  "tooltip.tinkerstweaks.fragile_stone": "Хрупкое: расколется при атаке",
+  "tooltip.tinkerstweaks.xp_progress": "Опыт добычи: %s/%s",
+  "tooltip.tinkerstweaks.xp_max": "Опыт добычи: Заточен (MAX)",
 
   "modifier.tinkerstweaks.honed_flint": "Заточка (Кремень)",
   "modifier.tinkerstweaks.honed_flint.flavor": "Инструмент адаптирован к кремневым породам",
@@ -52,32 +56,6 @@
   "material.tinkerstweaks.alumite": "Алюмит",
   "material.tconstruct.alumite": "Алюмит",
   "fluid.tconstruct.molten_alumite": "Расплавленный алюмит",
-
-  "item.tinkerstweaks.tetra_blade_blank_cast": "Форма для лезвия Tetra",
-  "item.tinkerstweaks.tetra_head_blank_cast": "Форма для навершия Tetra",
-  "item.tinkerstweaks.tetra_handle_blank_cast": "Форма для рукояти Tetra",
-
-  "item.tinkerstweaks.assembly_part": "Сборочная деталь",
-  "item.tinkerstweaks.assembly_part.tooltip": "Используется для сборки и починки инструментов (%s ед. прочности).",
-  "item.tinkerstweaks.assembly_part_cast": "Золотая отливка: Сборочная деталь",
-  "item.tinkerstweaks.assembly_part_sand_cast": "Песчаная форма: Сборочная деталь",
-  "item.tinkerstweaks.assembly_part_red_sand_cast": "Красная песчаная форма: Сборочная деталь",
-  "pattern.tinkerstweaks.assembly_part": "Сборочная деталь",
-  "stat.tinkerstweaks.assembly_part": "Сборочная деталь",
-
-  "item.tconstruct.repair_kit": "Сборочный комплект",
-  "pattern.tconstruct.repair_kit": "Сборочный комплект",
-  "item.tconstruct.repair_kit_cast": "Золотая отливка: Сборочный комплект",
-  "item.tconstruct.repair_kit_sand_cast": "Песчаная форма: Сборочный комплект",
-  "item.tconstruct.repair_kit_red_sand_cast": "Красная песчаная форма: Сборочный комплект",
-  "stat.tconstruct.repair_kit": "Сборочный комплект",
-
-  "item.tinkers_things.large_repair_kit": "Ремонтный ящик",
-  "pattern.tinkers_things.large_repair_kit": "Ремонтный ящик",
-  "item.tinkers_things.large_repair_kit_gold_cast": "Золотая отливка: Ремонтный ящик",
-  "item.tinkers_things.large_repair_kit_sand_cast": "Песчаная форма: Ремонтный ящик",
-  "item.tinkers_things.large_repair_kit_red_sand_cast": "Красная песчаная форма: Ремонтный ящик",
-  "stat.tinkers_things.large_repair_kit": "Ремонтный ящик",
 
   "stat.tconstruct.harvest_tier.wood": "Базовый",
   "stat.tconstruct.harvest_tier.minecraft.wood": "Базовый",

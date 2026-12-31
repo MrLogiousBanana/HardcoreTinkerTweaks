@@ -16,6 +16,10 @@ out
 # gradle
 build
 .gradle
+mcmodsrepo
+
+# local mod dependencies (do not commit third-party JARs)
+libs/
 
 # classes & scripts
 *.class
@@ -23,14 +27,16 @@ build
 *.ps1
 cfr.jar
 
-# temporary extraction folders
+# temporary extraction & dump artifacts
 temp*/
-tc_extract/
-tc_stats_extract/
+tc_*/
 exported_textures/
 testdir/
+*_dump.md
+tetra_tiered_materials_table.md
 
 # other
 eclipse
 run
+run-data
 forge*changelog.txt
