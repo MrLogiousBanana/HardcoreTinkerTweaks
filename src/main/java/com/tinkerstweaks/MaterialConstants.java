@@ -19,7 +19,7 @@ public class MaterialConstants {
      */
     public static final Set<String> ALLOWED_HANDLE_MATERIALS = Set.of(
         "wood", "bamboo", "bone", "necrotic_bone", "venombone", "blazing_bone", "blazewood",
-        "treated_wood", "slimewood", "ironwood", "nahuatl",
+        "treated_wood", "slimewood", "plated_slimewood", "ironwood", "nahuatl",
         "livingwood", "dreamwood", "archwood", "skyroot", "smogstem_wood", "smogstem", "wigglewood", "yggdrasil", "chorus"
     );
 
@@ -28,8 +28,8 @@ public class MaterialConstants {
      */
     public static final Set<String> HANDLE_ONLY_MATERIALS = Set.of(
         "wood", "bamboo", "bone", "necrotic_bone", "venombone", "blazing_bone", "blazewood",
-        "treated_wood", "slimewood", "ironwood", "nahuatl",
-        "livingwood", "dreamwood", "archwood", "skyroot", "smogstem_wood", "smogstem", "wigglewood", "chorus", "rock"
+        "treated_wood", "slimewood", "plated_slimewood", "ironwood", "nahuatl",
+        "livingwood", "dreamwood", "archwood", "skyroot", "smogstem_wood", "smogstem", "wigglewood", "yggdrasil", "chorus", "rock"
     );
 
     /**
