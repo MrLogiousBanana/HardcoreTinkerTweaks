@@ -162,7 +162,11 @@ public class RegistryHandler {
 
     public static void registerTiers() {
         // 1. Register custom tiers with Neo Tinkers' HarvestTiers lookup API
-        HarvestTiers.registerLookup(CUSTOM_TIERS_BY_ID::get, CUSTOM_IDS_BY_TIER::get);
+        try {
+            HarvestTiers.registerLookup(CUSTOM_TIERS_BY_ID::get, CUSTOM_IDS_BY_TIER::get);
+        } catch (LinkageError e) {
+            TetraTinkersTweaks.LOGGER.warn("HarvestTiers.registerLookup unavailable in this Tinkers' build: {}", e.getMessage());
+        }
 
         // 2. Optionally register custom tiers with Tetra 1.21.1 HarvestTierRegistry (if installed)
         try {

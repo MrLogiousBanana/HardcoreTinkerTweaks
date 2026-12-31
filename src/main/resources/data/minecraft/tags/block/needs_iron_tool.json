@@ -64,6 +64,10 @@
     {"id": "thermal:deepslate_tin_ore", "required": false},
     {"id": "immersiveengineering:deepslate_ore_aluminum", "required": false},
     {"id": "immersiveengineering:deepslate_ore_nickel", "required": false},
+    {"id": "#c:ores_in_ground/deepslate", "required": false},
+    {"id": "mekanism:deepslate_lead_ore", "required": false},
+    {"id": "eidolon_repraised:deep_lead_ore", "required": false},
+    {"id": "eidolon_repraised:deep_silver_ore", "required": false},
     {"id": "spelunkery:deepslate_zinc_ore", "required": false}
   ],
   "remove": [

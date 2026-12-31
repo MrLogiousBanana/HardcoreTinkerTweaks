@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "tag": "c:ingots/alumite"
+  },
+  "material": "tinkerstweaks:alumite",
+  "needed": 1,
+  "value": 1
+}

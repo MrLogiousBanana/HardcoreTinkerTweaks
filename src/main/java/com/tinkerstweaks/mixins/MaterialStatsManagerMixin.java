@@ -83,6 +83,8 @@ public class MaterialStatsManagerMixin {
         PRESET_TIERS.put("hematite", "minecraft:stone");
 
         // --- Tier 3: Bronze Level (Base penalty -1 -> iron; Honed -> tin/Bronze) ---
+        PRESET_TIERS.put("thaumium", "minecraft:iron");
+        PRESET_TIERS.put("compressed_iron", "minecraft:iron");
         PRESET_TIERS.put("bronze", "minecraft:iron");
         STAT_OVERRIDES.put("bronze", new HeadStatsConfig(630, 5.0, null));
 
@@ -113,6 +115,8 @@ public class MaterialStatsManagerMixin {
         PRESET_TIERS.put("yttrium", "minecraft:iron");
 
         // --- Tier 4: Alumite Level (Base penalty -1 -> tin; Honed -> diamond/Alumite) ---
+        PRESET_TIERS.put("nicrosil", "tinkerstweaks:tin");
+        PRESET_TIERS.put("soul_stained_steel", "tinkerstweaks:tin");
         PRESET_TIERS.put("alumite", "tinkerstweaks:tin");
         STAT_OVERRIDES.put("alumite", new HeadStatsConfig(1000, 7.0, 3.0));
 
@@ -135,6 +139,8 @@ public class MaterialStatsManagerMixin {
         PRESET_TIERS.put("calorite", "tinkerstweaks:tin");
 
         // --- Tier 5: Cobalt Level (Base penalty -1 -> diamond; Honed -> cobalt) ---
+        PRESET_TIERS.put("knightslime", "minecraft:diamond");
+        PRESET_TIERS.put("void_metal", "minecraft:diamond");
         PRESET_TIERS.put("cobalt", "minecraft:diamond");
         PRESET_TIERS.put("hepatizon", "minecraft:diamond");
         PRESET_TIERS.put("draconium", "minecraft:diamond");
@@ -145,6 +151,7 @@ public class MaterialStatsManagerMixin {
         PRESET_TIERS.put("actinium", "minecraft:diamond");
 
         // --- Tier 6: Netherite Level (Base penalty -1 -> cobalt; Honed -> netherite) ---
+        PRESET_TIERS.put("malignant_pewter", "tinkerstweaks:cobalt");
         PRESET_TIERS.put("manyullyn", "tinkerstweaks:cobalt");
         PRESET_TIERS.put("ancient", "tinkerstweaks:cobalt");
         PRESET_TIERS.put("cinderslime", "tinkerstweaks:cobalt");
@@ -161,9 +168,6 @@ public class MaterialStatsManagerMixin {
     private void onFinishLoad(Map<ResourceLocation, ?> rawMap, ResourceManager manager, CallbackInfo ci) {
         if (rawMap == null) return;
 
-        // Purge banned materials
-        rawMap.keySet().removeIf(id -> MaterialConstants.BANNED_MATERIALS.contains(id.getPath().toLowerCase()));
-
         for (Map.Entry<ResourceLocation, ?> entry : rawMap.entrySet()) {
             ResourceLocation materialId = entry.getKey();
             Object value = entry.getValue();
@@ -173,8 +177,14 @@ public class MaterialStatsManagerMixin {
 
             String path = materialId.getPath().toLowerCase();
 
-            // 1. Enforce Handle-Only for organic/wood/rock materials (remove tconstruct:head)
-            if (MaterialConstants.HANDLE_ONLY_MATERIALS.contains(path) || path.endsWith("_wood")) {
+            // 0. Strip all stats from banned materials (keep material ID present for tags/redirects)
+            if (MaterialConstants.BANNED_MATERIALS.contains(path)) {
+                statsMap.clear();
+                continue;
+            }
+
+            // 1. Enforce Handle-Only for organic/wood/bone/rock materials (remove tconstruct:head)
+            if (MaterialConstants.isHandleOnly(path)) {
                 removeStat(statsMap, "tconstruct:head");
             }
 
@@ -228,19 +238,31 @@ public class MaterialStatsManagerMixin {
                 }
             }
 
-            // 3. Disable Tool Binding for non-binding materials
-            if (!MaterialConstants.ALLOWED_BINDING_MATERIALS.contains(path)) {
+            // 3. Enforce flexible-only bindings and ensure allowed bindings (slimeskin, ichorskin, etc.) have binding stat
+            if (MaterialConstants.isAllowedBinding(path)) {
+                putStatIfAbsent(statsMap, "tconstruct:binding", new JsonObject());
+            } else {
                 removeStat(statsMap, "tconstruct:binding");
             }
 
-            // 4. Disable Tool Handle for non-handle materials
-            if (!MaterialConstants.ALLOWED_HANDLE_MATERIALS.contains(path)) {
+            // 4. Only strip tconstruct:handle from rock/stone/flint materials so metals can still cast tough_handle
+            //    (basic tool_handle is blocked for metals via PartRecipeMixin, MaterialCastingRecipeMixin, and disabled cast recipes)
+            if (path.equals("rock") || path.contains("flint") || path.contains("stone")) {
                 removeStat(statsMap, "tconstruct:handle");
             }
 
-            // 5. Ensure manastring has binding and bowstring stats
+            // 5. Ensure bamboo has handle stats (vanilla TC3 bamboo only defines limb/grip/arrow_shaft)
+            if (path.equals("bamboo")) {
+                JsonObject bambooHandle = new JsonObject();
+                bambooHandle.addProperty("durability", -0.05);
+                bambooHandle.addProperty("mining_speed", 0.05);
+                bambooHandle.addProperty("melee_speed", 0.1);
+                bambooHandle.addProperty("melee_damage", 0.0);
+                putStatIfAbsent(statsMap, "tconstruct:handle", bambooHandle);
+            }
+
+            // 6. Ensure manastring has bowstring stats
             if (path.equals("manastring")) {
-                putStatIfAbsent(statsMap, "tconstruct:binding", new JsonObject());
                 putStatIfAbsent(statsMap, "tconstruct:bowstring", new JsonObject());
             }
         }

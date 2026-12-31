@@ -1,5 +1,6 @@
 package com.tinkerstweaks.mixins;
 
+import com.tinkerstweaks.compat.TinkersTetraBridge;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -159,23 +160,23 @@ public abstract class TetraConfigSchematicMixin {
             return "metal".equals(category);
         }
 
-        // 3. Combat Blades / Клинки: Metals, Gems, Forged Items (No stone, No flint, No wood, No bone)
+        // 3. Combat Blades / Клинки: Metals & Forged Items only (No stone, No flint, No wood, No bone, No gems)
         if (isBlade()) {
-            if ("stone".equals(category) || "wood".equals(category) || "bone".equals(category)) {
+            if ("stone".equals(category) || "wood".equals(category) || "bone".equals(category) || "gem".equals(category)) {
                 return false;
             }
-            return "metal".equals(category) || "gem".equals(category) || "misc".equals(category) || "rod".equals(category);
+            return "metal".equals(category) || "misc".equals(category) || "rod".equals(category);
         }
 
-        // 4. Working Tool Heads / Оголовье: Flint, Metals, Gems, Forged Items (No ordinary stone, No wood, No bone)
+        // 4. Working Tool Heads / Оголовье: Flint, Metals & Forged Items only (No ordinary stone, No wood, No bone, No gems)
         if (isToolHead()) {
             if ("stone".equals(category)) {
                 return matKey.contains("flint");
             }
-            if ("wood".equals(category) || "bone".equals(category)) {
+            if ("wood".equals(category) || "bone".equals(category) || "gem".equals(category)) {
                 return false;
             }
-            return "metal".equals(category) || "gem".equals(category) || "misc".equals(category) || "rod".equals(category);
+            return "metal".equals(category) || "misc".equals(category) || "rod".equals(category);
         }
 
         // 5. Guards: Metals, Bones, Gems, Forged materials (NO wood, NO stone, NO flint)
@@ -211,9 +212,22 @@ public abstract class TetraConfigSchematicMixin {
             return;
         }
 
+        // 0. If the player inserted a Tinkers' Repair Kit, resolve it dynamically to the matching Tetra outcome
+        if (TinkersTetraBridge.isRepairKit(stack)) {
+            Optional<OutcomeDefinition> matched = TinkersTetraBridge.findOutcomeForRepairKit(stack, this.definition.outcomes, slotIndex);
+            cir.setReturnValue(matched);
+            return;
+        }
+
         String itemName = stack.getItem().getDescriptionId().toLowerCase();
         if (isAncientTetraMaterial(itemName)) {
             return; // Never ban ancient/forged Tetra components!
+        }
+
+        // 0b. Block bare metal ingots ONLY if Tinkers' Construct has a castable material (repair_kit) for them
+        if (!isHandle() && TinkersTetraBridge.isMetalLike(stack) && TinkersTetraBridge.hasTinkersMaterial(stack)) {
+            cir.setReturnValue(Optional.empty());
+            return;
         }
 
         // 1. Reject metals, gems, stone, and flint for handles (Blacklist)
@@ -237,21 +251,27 @@ public abstract class TetraConfigSchematicMixin {
             }
         }
 
-        // 3. Reject stone, flint, wood, bone for Combat Blades
+        // 3. Reject stone, flint, wood, bone, and gems for Combat Blades
         if (isBlade()) {
             if (itemName.contains("cobble") || itemName.contains("granite") || itemName.contains("diorite") ||
                 itemName.contains("andesite") || itemName.contains("blackstone") || itemName.contains("flint") ||
-                itemName.contains("wood") || itemName.contains("plank") || itemName.contains("log") || itemName.contains("bone")) {
+                itemName.contains("wood") || itemName.contains("plank") || itemName.contains("log") || itemName.contains("bone") ||
+                itemName.contains("diamond") || itemName.contains("emerald") || itemName.contains("amethyst") ||
+                itemName.contains("quartz") || itemName.contains("ruby") || itemName.contains("sapphire") ||
+                itemName.contains("gem") || itemName.contains("crystal")) {
                 cir.setReturnValue(Optional.empty());
                 return;
             }
         }
 
-        // 4. Reject ordinary stone, wood, bone for Tool Heads (allow flint)
+        // 4. Reject ordinary stone, wood, bone, and gems for Tool Heads (allow flint)
         if (isToolHead()) {
             if (itemName.contains("cobble") || itemName.contains("granite") || itemName.contains("diorite") ||
                 itemName.contains("andesite") || itemName.contains("blackstone") || itemName.contains("stone_bricks") ||
-                itemName.contains("wood") || itemName.contains("plank") || itemName.contains("log") || itemName.contains("bone")) {
+                itemName.contains("wood") || itemName.contains("plank") || itemName.contains("log") || itemName.contains("bone") ||
+                itemName.contains("diamond") || itemName.contains("emerald") || itemName.contains("amethyst") ||
+                itemName.contains("quartz") || itemName.contains("ruby") || itemName.contains("sapphire") ||
+                itemName.contains("gem") || itemName.contains("crystal")) {
                 cir.setReturnValue(Optional.empty());
                 return;
             }
@@ -277,6 +297,47 @@ public abstract class TetraConfigSchematicMixin {
         }
     }
 
+    @Inject(method = "getRequiredQuantity", at = @At("RETURN"), cancellable = true)
+    private void tinkerstweaks_repairKitQuantity(ItemStack itemStack, int index, ItemStack materialStack, CallbackInfoReturnable<Integer> cir) {
+        if (!isExemptSlot() && !isHammer() && TinkersTetraBridge.isRepairKit(materialStack)) {
+            int rawCount = cir.getReturnValue();
+            if (rawCount > 0) {
+                // 1 repair_kit equals 2 ingots (180 mB)
+                cir.setReturnValue(Math.max(1, (rawCount + 1) / 2));
+            }
+        }
+    }
+
+    @Shadow
+    public abstract boolean acceptsMaterial(ItemStack itemStack, String itemSlot, int index, ItemStack materialStack);
+
+    @Shadow
+    public abstract int getRequiredQuantity(ItemStack itemStack, int index, ItemStack materialStack);
+
+    @Inject(method = "isMaterialsValid", at = @At("RETURN"), cancellable = true)
+    private void tinkerstweaks_repairKitMaterialsValid(ItemStack itemStack, String itemSlot, ItemStack[] materials, CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValue() || isExemptSlot() || isHammer() || this.definition == null || materials == null) {
+            return;
+        }
+        boolean hasRepairKit = false;
+        for (int i = 0; i < this.definition.materialSlotCount && i < materials.length; i++) {
+            if (TinkersTetraBridge.isRepairKit(materials[i])) {
+                hasRepairKit = true;
+                break;
+            }
+        }
+        if (!hasRepairKit || materials.length < this.definition.materialSlotCount) {
+            return;
+        }
+        for (int i = 0; i < this.definition.materialSlotCount; i++) {
+            if (!acceptsMaterial(itemStack, itemSlot, i, materials[i])
+                    || materials[i].getCount() < getRequiredQuantity(itemStack, i, materials[i])) {
+                return;
+            }
+        }
+        cir.setReturnValue(true);
+    }
+
     @Inject(method = "getPreviews", at = @At("RETURN"), cancellable = true)
     private void tinkerstweaks_filterPreviews(ItemStack target, String slot, CallbackInfoReturnable<OutcomePreview[]> cir) {
         OutcomePreview[] previews = cir.getReturnValue();
@@ -294,6 +355,17 @@ public abstract class TetraConfigSchematicMixin {
             matKey = matKey.toLowerCase();
 
             if (isAllowedMaterial(cat, matKey)) {
+                if (!isHandle() && preview.materials != null && preview.materials.length > 0) {
+                    ItemStack[] replaced = new ItemStack[preview.materials.length];
+                    for (int i = 0; i < preview.materials.length; i++) {
+                        ItemStack mat = preview.materials[i];
+                        String desc = (mat != null && !mat.isEmpty()) ? mat.getItem().getDescriptionId().toLowerCase() : "";
+                        replaced[i] = (mat != null && !mat.isEmpty() && !isAncientTetraMaterial(desc))
+                                ? TinkersTetraBridge.toRepairKit(mat)
+                                : mat;
+                    }
+                    preview.materials = replaced;
+                }
                 filtered.add(preview);
             }
         }

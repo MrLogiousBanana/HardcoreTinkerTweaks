@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -21,21 +22,26 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.tools.definition.module.material.ToolPartsHook;
+import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.tools.part.IToolPart;
 import slimeknights.tconstruct.library.tools.stat.IToolStat;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.library.utils.HarvestTiers;
+import slimeknights.tconstruct.tools.stats.HeadMaterialStats;
 
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -45,6 +51,8 @@ public class TinkersXpEventHandler {
     public static final String NBT_XP_KEY = "tinkers_xp";
     public static final String NBT_FULL_TIER_KEY = "tinkers_full_tier_applied";
     public static final String NBT_LAST_MATERIALS_KEY = "tinkers_last_materials";
+    private static final ModifierId OLD_FRIEND_ID = new ModifierId(TetraTinkersTweaks.MOD_ID, "old_friend");
+    private static final int XP_REQUIRED = 3;
 
     private static final Set<String> CLASSIC_BLOCK_PATHS = Set.of(
         "stone", "cobblestone", "mossy_cobblestone", "smooth_stone",
@@ -62,12 +70,41 @@ public class TinkersXpEventHandler {
         "oak_planks", "birch_planks", "spruce_planks", "jungle_planks", "acacia_planks", "dark_oak_planks", "mangrove_planks", "cherry_planks"
     );
 
+    public static boolean isTinkersTool(ItemStack stack) {
+        return !stack.isEmpty() && (stack.getItem() instanceof IModifiable || stack.is(TinkerTags.Items.MODIFIABLE));
+    }
+
     private static CompoundTag readCustomTag(ItemStack stack) {
         return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
     }
 
     private static void updateCustomTag(ItemStack stack, Consumer<CompoundTag> updater) {
         CustomData.update(DataComponents.CUSTOM_DATA, stack, updater);
+    }
+
+    private static boolean hasHeadPart(ToolStack toolStack) {
+        List<IToolPart> parts = ToolPartsHook.parts(toolStack.getDefinition());
+        for (IToolPart part : parts) {
+            if (HeadMaterialStats.ID.equals(part.getStatType())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String getHeadMaterialsSignature(ToolStack toolStack) {
+        List<IToolPart> parts = ToolPartsHook.parts(toolStack.getDefinition());
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < parts.size() && i < toolStack.getMaterials().size(); i++) {
+            if (HeadMaterialStats.ID.equals(parts.get(i).getStatType())) {
+                sb.append(i).append(':').append(toolStack.getMaterials().get(i).getVariant()).append(';');
+            }
+        }
+        return sb.toString();
+    }
+
+    private static boolean isHonedModifier(ModifierId id) {
+        return TetraTinkersTweaks.MOD_ID.equals(id.getNamespace()) && id.getPath().startsWith("honed_");
     }
 
     private static String nextTierName(String path) {
@@ -116,48 +153,124 @@ public class TinkersXpEventHandler {
         return tool.is(ItemTags.PICKAXES);
     }
 
-    public static void ensureNonPickaxeHasFullTier(ItemStack tool) {
-        if (tool.isEmpty() || !tool.getItem().getClass().getName().contains("tconstruct")) return;
-        if (isPickaxeTool(tool)) return;
+    private static boolean stripHonedModifiers(ToolStack toolStack) {
+        ModifierNBT.Builder builder = ModifierNBT.builder();
+        boolean dropped = false;
+        for (ModifierEntry entry : toolStack.getUpgrades().getModifiers()) {
+            if (!isHonedModifier(entry.getId())) {
+                builder.add(entry);
+            } else {
+                dropped = true;
+            }
+        }
+        if (dropped) {
+            toolStack.setUpgrades(builder.build());
+            toolStack.rebuildStats();
+        }
+        return dropped;
+    }
 
-        CompoundTag tag = readCustomTag(tool);
-        if (tag.getBoolean(NBT_FULL_TIER_KEY)) return;
-
+    /**
+     * Synchronizes a Tinkers' tool's Honed tier state with its current head material(s).
+     *
+     * @return true if a stale Honed modifier was stripped from a pickaxe during this call
+     */
+    public static boolean syncToolTierState(ItemStack tool, @Nullable Player player) {
+        if (!isTinkersTool(tool)) return false;
         try {
             ToolStack toolStack = ToolStack.from(tool);
-            @SuppressWarnings("unchecked")
-            Object currentTierObj = toolStack.getStats().get((IToolStat<Object>) (IToolStat<?>) ToolStats.HARVEST_TIER);
+            if (!hasHeadPart(toolStack)) {
+                return false;
+            }
 
-            if (currentTierObj instanceof Tier currentTier) {
-                ResourceLocation tierId = HarvestTiers.getId(currentTier);
-                if (tierId != null) {
-                    String nextTierStr = nextTierName(tierId.getPath());
-                    if (nextTierStr != null) {
-                        ModifierId honedId = new ModifierId(TetraTinkersTweaks.MOD_ID, "honed_" + nextTierStr);
-                        ModifierNBT.Builder builder = ModifierNBT.builder();
-                        builder.add(toolStack.getUpgrades());
-                        builder.add(honedId, 1);
-                        toolStack.setUpgrades(builder.build());
-                        toolStack.rebuildStats();
+            String headSig = getHeadMaterialsSignature(toolStack);
+            CompoundTag tag = readCustomTag(tool);
+            String lastHeadSig = tag.getString(NBT_LAST_MATERIALS_KEY);
+
+            if (isPickaxeTool(tool)) {
+                boolean stripped = false;
+                if (!lastHeadSig.isEmpty() && !lastHeadSig.equals(headSig)) {
+                    stripped = stripHonedModifiers(toolStack);
+                    updateCustomTag(tool, t -> {
+                        t.putInt(NBT_XP_KEY, 0);
+                        t.putString(NBT_LAST_MATERIALS_KEY, headSig);
+                    });
+                    if (stripped && player != null) {
+                        player.displayClientMessage(Component.translatable("message.tinkerstweaks.modifier_lost").withStyle(ChatFormatting.RED), true);
+                    }
+                    return stripped;
+                }
+
+                if (lastHeadSig.isEmpty()) {
+                    updateCustomTag(tool, t -> t.putString(NBT_LAST_MATERIALS_KEY, headSig));
+                }
+
+                int currentXp = tag.getInt(NBT_XP_KEY);
+                if (currentXp >= XP_REQUIRED) {
+                    boolean hasHoned = false;
+                    for (ModifierEntry entry : toolStack.getUpgrades().getModifiers()) {
+                        if (isHonedModifier(entry.getId())) {
+                            hasHoned = true;
+                            break;
+                        }
+                    }
+                    if (!hasHoned) {
+                        updateCustomTag(tool, t -> t.putInt(NBT_XP_KEY, 0));
+                        if (player != null) {
+                            player.displayClientMessage(Component.translatable("message.tinkerstweaks.modifier_lost").withStyle(ChatFormatting.RED), true);
+                        }
                     }
                 }
+                return false;
             }
-            updateCustomTag(tool, t -> t.putBoolean(NBT_FULL_TIER_KEY, true));
-        } catch (Exception ignored) {}
+
+            // Non-pickaxe harvest tools get their full nominal tier immediately (and recalculate on head swap)
+            boolean fullTierApplied = tag.getBoolean(NBT_FULL_TIER_KEY);
+            boolean headChanged = !lastHeadSig.equals(headSig);
+            if (!fullTierApplied || headChanged) {
+                stripHonedModifiers(toolStack);
+
+                @SuppressWarnings("unchecked")
+                Object currentTierObj = toolStack.getStats().get((IToolStat<Object>) (IToolStat<?>) ToolStats.HARVEST_TIER);
+                if (currentTierObj instanceof Tier currentTier) {
+                    ResourceLocation tierId = HarvestTiers.getId(currentTier);
+                    if (tierId != null) {
+                        String nextTierStr = nextTierName(tierId.getPath());
+                        if (nextTierStr != null) {
+                            ModifierId honedId = new ModifierId(TetraTinkersTweaks.MOD_ID, "honed_" + nextTierStr);
+                            ModifierNBT.Builder builder = ModifierNBT.builder();
+                            builder.add(toolStack.getUpgrades());
+                            builder.add(honedId, 1);
+                            toolStack.setUpgrades(builder.build());
+                            toolStack.rebuildStats();
+                        }
+                    }
+                }
+                updateCustomTag(tool, t -> {
+                    t.putBoolean(NBT_FULL_TIER_KEY, true);
+                    t.putString(NBT_LAST_MATERIALS_KEY, headSig);
+                });
+            }
+        } catch (Exception e) {
+            TetraTinkersTweaks.LOGGER.error("Failed to sync tool tier state", e);
+        }
+        return false;
+    }
+
+    private static boolean hasRockMaterial(ToolStack toolStack) {
+        for (MaterialVariant mat : toolStack.getMaterials().getList()) {
+            if (mat.getVariant().toString().contains("rock") || String.valueOf(mat.getId()).contains("rock")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean shatterStoneTool(Player player, ItemStack tool) {
-        if (tool.isEmpty() || !tool.getItem().getClass().getName().contains("tconstruct")) return false;
+        if (!isTinkersTool(tool)) return false;
         try {
             ToolStack toolStack = ToolStack.from(tool);
-            boolean hasRock = false;
-            for (MaterialVariant mat : toolStack.getMaterials().getList()) {
-                if (mat.getVariant().toString().contains("rock") || String.valueOf(mat.getId()).contains("rock")) {
-                    hasRock = true;
-                    break;
-                }
-            }
-            if (hasRock) {
+            if (hasRockMaterial(toolStack)) {
                 player.level().playSound(null, player.blockPosition(), SoundEvents.STONE_BREAK, SoundSource.PLAYERS, 1.2f, 0.8f);
                 if (!player.level().isClientSide()) {
                     try {
@@ -187,20 +300,34 @@ public class TinkersXpEventHandler {
     }
 
     @SubscribeEvent
+    public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
+        if (event.getSlot() == EquipmentSlot.MAINHAND && event.getEntity() instanceof Player player && !player.level().isClientSide()) {
+            ItemStack to = event.getTo();
+            if (isTinkersTool(to)) {
+                syncToolTierState(to, player);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onItemCrafted(PlayerEvent.ItemCraftedEvent event) {
+        Player player = event.getEntity();
+        if (player != null && !player.level().isClientSide()) {
+            ItemStack crafted = event.getCrafting();
+            if (isTinkersTool(crafted)) {
+                syncToolTierState(crafted, player);
+            }
+        }
+    }
+
+    @SubscribeEvent
     public static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
         if (event.getSource().getEntity() instanceof Player player) {
             ItemStack tool = player.getMainHandItem();
-            if (!tool.isEmpty() && tool.getItem().getClass().getName().contains("tconstruct")) {
+            if (isTinkersTool(tool)) {
                 try {
-                    ToolStack toolStack = ToolStack.from(tool);
-                    boolean hasRock = false;
-                    for (MaterialVariant mat : toolStack.getMaterials().getList()) {
-                        if (mat.getVariant().toString().contains("rock") || String.valueOf(mat.getId()).contains("rock")) {
-                            hasRock = true;
-                            break;
-                        }
-                    }
-                    if (hasRock) {
+                    ToolStack toolStack = ToolStack.copyFrom(tool);
+                    if (hasRockMaterial(toolStack)) {
                         event.setAmount(1.0F);
                         shatterStoneTool(player, tool);
                     }
@@ -223,19 +350,13 @@ public class TinkersXpEventHandler {
             }
         }
 
-        // Old Friend Trait for Alumite (+20% speed on classic blocks)
-        if (tool.getItem().getClass().getName().contains("tconstruct")) {
+        // Old Friend trait (+20% speed per level on classic blocks)
+        if (isTinkersTool(tool)) {
             try {
-                ToolStack toolStack = ToolStack.from(tool);
-                boolean hasAlumite = false;
-                for (MaterialVariant mat : toolStack.getMaterials().getList()) {
-                    if (mat.getVariant().toString().contains("alumite") || String.valueOf(mat.getId()).contains("alumite")) {
-                        hasAlumite = true;
-                        break;
-                    }
-                }
-                if (hasAlumite && isClassicBlock(event.getState())) {
-                    event.setNewSpeed(event.getNewSpeed() * 1.20f);
+                ToolStack toolStack = ToolStack.copyFrom(tool);
+                int oldFriendLevel = toolStack.getModifierLevel(OLD_FRIEND_ID);
+                if (oldFriendLevel > 0 && isClassicBlock(event.getState())) {
+                    event.setNewSpeed(event.getNewSpeed() * (1.0f + 0.20f * oldFriendLevel));
                 }
             } catch (Exception ignored) {}
         }
@@ -247,8 +368,7 @@ public class TinkersXpEventHandler {
         if (player == null || player.isCreative()) return;
         ItemStack tool = player.getMainHandItem();
 
-        boolean isTinkersTool = tool.getItem().getClass().getName().contains("tconstruct");
-        if (!isTinkersTool) return;
+        if (!isTinkersTool(tool)) return;
 
         // Check Pickadze mining ore -> destroy with zero drops
         if (isPickadze(tool) && isOreBlock(event.getState())) {
@@ -259,73 +379,34 @@ public class TinkersXpEventHandler {
             return;
         }
 
-        // Auto-upgrade non-pickaxe tools immediately on server
-        ensureNonPickaxeHasFullTier(tool);
+        // Sync tier state (auto-upgrade non-pickaxes, strip stale Honed on head-swapped pickaxes)
+        boolean stripped = syncToolTierState(tool, player);
+        if (stripped) {
+            if (!tool.isCorrectToolForDrops(event.getState())) {
+                if (event.getLevel() instanceof Level level) {
+                    level.destroyBlock(event.getPos(), false, player);
+                }
+                event.setCanceled(true);
+            }
+            return;
+        }
 
-        // Leveling progression is exclusive to pickaxes
+        // Leveling progression is exclusive to pickaxes/hammers with a head part
         if (!isPickaxeTool(tool)) return;
 
         try {
-            ToolStack toolStackForCheck = ToolStack.from(tool);
-            String currentMaterials = toolStackForCheck.getMaterials().toString();
-            CompoundTag tag = readCustomTag(tool);
-            String lastMaterials = tag.getString(NBT_LAST_MATERIALS_KEY);
-            if (!lastMaterials.isEmpty() && !lastMaterials.equals(currentMaterials)) {
-                updateCustomTag(tool, t -> {
-                    t.putInt(NBT_XP_KEY, 0);
-                    t.putString(NBT_LAST_MATERIALS_KEY, currentMaterials);
-                });
-                ModifierNBT.Builder builder = ModifierNBT.builder();
-                boolean dropped = false;
-                for (ModifierEntry entry : toolStackForCheck.getUpgrades().getModifiers()) {
-                    if (!entry.getId().toString().contains("honed_")) {
-                        builder.add(entry);
-                    } else {
-                        dropped = true;
-                    }
-                }
-                if (dropped) {
-                    toolStackForCheck.setUpgrades(builder.build());
-                    toolStackForCheck.rebuildStats();
-                    player.displayClientMessage(Component.translatable("message.tinkerstweaks.modifier_lost").withStyle(ChatFormatting.RED), true);
-                }
-                return;
-            }
-            updateCustomTag(tool, t -> t.putString(NBT_LAST_MATERIALS_KEY, currentMaterials));
-        } catch (Exception e) {
-            TetraTinkersTweaks.LOGGER.error("Failed to check materials", e);
-        }
+            ToolStack toolStack = ToolStack.from(tool);
+            if (!hasHeadPart(toolStack)) return;
 
-        try {
-            ToolStack dbgTool = ToolStack.from(tool);
-            int currentXpCheck = readCustomTag(tool).getInt(NBT_XP_KEY);
-            if (currentXpCheck >= 3) {
-                boolean hasHoned = false;
-                for (ModifierEntry entry : dbgTool.getUpgrades().getModifiers()) {
-                    if (entry.getId().toString().contains("honed_")) {
-                        hasHoned = true;
-                        break;
-                    }
-                }
-                if (!hasHoned) {
-                    updateCustomTag(tool, t -> t.putInt(NBT_XP_KEY, 0));
-                    player.displayClientMessage(Component.translatable("message.tinkerstweaks.modifier_lost").withStyle(ChatFormatting.RED), true);
-                }
-            }
-        } catch (Exception ignored) {}
-
-        if (tool.isCorrectToolForDrops(event.getState())) {
-            try {
-                ToolStack toolStack = ToolStack.from(tool);
-                int xpRequired = 3;
+            if (tool.isCorrectToolForDrops(event.getState())) {
                 int currentXp = readCustomTag(tool).getInt(NBT_XP_KEY);
 
-                if (currentXp < xpRequired) {
+                if (currentXp < XP_REQUIRED) {
                     int nextXp = currentXp + 1;
                     updateCustomTag(tool, t -> t.putInt(NBT_XP_KEY, nextXp));
-                    player.displayClientMessage(Component.literal("XP: " + nextXp + "/" + xpRequired).withStyle(ChatFormatting.GRAY), true);
+                    player.displayClientMessage(Component.literal("XP: " + nextXp + "/" + XP_REQUIRED).withStyle(ChatFormatting.GRAY), true);
 
-                    if (nextXp >= xpRequired) {
+                    if (nextXp >= XP_REQUIRED) {
                         player.displayClientMessage(Component.translatable("message.tinkerstweaks.level_up", tool.getHoverName()), false);
                         try {
                             @SuppressWarnings("unchecked")
@@ -351,65 +432,27 @@ public class TinkersXpEventHandler {
                         }
                     }
                 }
-            } catch (Exception ignored) {}
-        }
+            }
+        } catch (Exception ignored) {}
     }
 
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack tool = event.getItemStack();
-        if (tool.isEmpty()) return;
-        boolean isTinkersTool = tool.getItem().getClass().getName().contains("tconstruct");
-        if (!isTinkersTool) return;
+        if (!isTinkersTool(tool)) return;
 
         try {
-            ToolStack dbgTool = ToolStack.from(tool);
-            boolean hasRock = false;
-            for (MaterialVariant mat : dbgTool.getMaterials().getList()) {
-                if (mat.getVariant().toString().contains("rock") || String.valueOf(mat.getId()).contains("rock")) {
-                    hasRock = true;
-                    break;
-                }
-            }
-            if (hasRock) {
+            ToolStack dbgTool = ToolStack.copyFrom(tool);
+            if (hasRockMaterial(dbgTool)) {
                 event.getToolTip().add(Component.literal("§cХрупкое: расколется при атаке").withStyle(ChatFormatting.RED));
             }
 
-            if (isPickaxeTool(tool)) {
-                int xpRequired = 3;
+            if (isPickaxeTool(tool) && hasHeadPart(dbgTool)) {
                 int currentXp = readCustomTag(tool).getInt(NBT_XP_KEY);
-                if (currentXp < xpRequired) {
-                    event.getToolTip().add(Component.literal("XP: " + currentXp + "/" + xpRequired).withStyle(ChatFormatting.GRAY));
+                if (currentXp < XP_REQUIRED) {
+                    event.getToolTip().add(Component.literal("XP: " + currentXp + "/" + XP_REQUIRED).withStyle(ChatFormatting.GRAY));
                 } else {
                     event.getToolTip().add(Component.literal("XP: MAX").withStyle(ChatFormatting.GOLD));
-                }
-
-                List<Component> tooltip = event.getToolTip();
-                for (int i = 0; i < tooltip.size(); i++) {
-                    String text = tooltip.get(i).getString();
-                    if (text.contains("Уровень добычи:") || text.contains("Harvest Tier:")) {
-                        try {
-                            @SuppressWarnings("unchecked")
-                            Object currentTierObj = dbgTool.getStats().get((IToolStat<Object>) (IToolStat<?>) ToolStats.HARVEST_TIER);
-                            if (currentTierObj instanceof Tier currentTier) {
-                                ResourceLocation tierId = HarvestTiers.getId(currentTier);
-                                if (tierId != null) {
-                                    String customTierName = switch (tierId.getPath()) {
-                                        case "wood" -> "Базовый";
-                                        case "flint" -> "Кремневый";
-                                        case "stone" -> "Медный";
-                                        case "iron" -> "Железный";
-                                        case "tin" -> "Бронзовый";
-                                        case "diamond" -> "Алюмитовый";
-                                        case "cobalt" -> "Кобальтовый";
-                                        case "netherite" -> "Незеритовый";
-                                        default -> tierId.getPath();
-                                    };
-                                    tooltip.set(i, Component.literal("§7Уровень добычи: §f" + customTierName));
-                                }
-                            }
-                        } catch (Exception ignored) {}
-                    }
                 }
             }
         } catch (Exception ignored) {}

@@ -23,7 +23,7 @@ public abstract class MaterialCastingRecipeMixin extends AbstractMaterialCasting
     protected IMaterialItem result;
 
     public MaterialCastingRecipeMixin() {
-        super(null, null, null, null, 0, false, false);
+        super(null, null, null, null, 0, false, false, null);
     }
 
     @Inject(method = "matches(Lslimeknights/tconstruct/library/recipe/casting/ICastingContainer;Lnet/minecraft/world/level/Level;)Z", at = @At("HEAD"), cancellable = true)
@@ -38,18 +38,24 @@ public abstract class MaterialCastingRecipeMixin extends AbstractMaterialCasting
                     if (outputMat != null && outputMat.getId() != null) {
                         String matPath = outputMat.getId().getPath().toLowerCase();
 
+                        // 0. Banned materials cannot be cast into any part
+                        if (MaterialConstants.BANNED_MATERIALS.contains(matPath)) {
+                            cir.setReturnValue(false);
+                            return;
+                        }
+
                         // 1. Basic tool_handle (1-ingot handle) is restricted to organics (disallowed for metals)
-                        // tough_handle (3-ingot handle) IS PERMITTED for metals!
+                        //    tough_handle (3-ingot handle) IS PERMITTED for metals!
                         if (partName.equals("tool_handle")) {
-                            if (!MaterialConstants.ALLOWED_HANDLE_MATERIALS.contains(matPath) && !matPath.endsWith("_wood")) {
+                            if (!MaterialConstants.isAllowedOrganicHandle(matPath)) {
                                 cir.setReturnValue(false);
                                 return;
                             }
                         }
 
-                        // 2. tool_binding and tough_binding are completely disallowed for metals
+                        // 2. tool_binding and tough_binding are strictly flexible-only (disallowed for metals)
                         if (partName.equals("tool_binding") || partName.equals("tough_binding")) {
-                            if (!MaterialConstants.ALLOWED_BINDING_MATERIALS.contains(matPath)) {
+                            if (!MaterialConstants.isAllowedBinding(matPath)) {
                                 cir.setReturnValue(false);
                                 return;
                             }
