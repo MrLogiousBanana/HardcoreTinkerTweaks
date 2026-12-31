@@ -60,8 +60,10 @@ public abstract class MeltingModuleInventoryMixin {
         if (TinkerFluids.moltenSteel != null && fluid.getFluid() == TinkerFluids.moltenSteel.get()) {
             return true;
         }
-        TagKey<Fluid> steelTag = TagKey.create(Registries.FLUID, new ResourceLocation("forge", "molten_steel"));
-        return fluid.getFluid().builtInRegistryHolder().is(steelTag);
+        TagKey<Fluid> forgeSteelTag = TagKey.create(Registries.FLUID, new ResourceLocation("forge", "molten_steel"));
+        TagKey<Fluid> tconstructSteelTag = TagKey.create(Registries.FLUID, new ResourceLocation("tconstruct", "molten_steel"));
+        return fluid.getFluid().defaultFluidState().is(forgeSteelTag)
+                || fluid.getFluid().defaultFluidState().is(tconstructSteelTag);
     }
 
     private int getCurrentTemperature() {

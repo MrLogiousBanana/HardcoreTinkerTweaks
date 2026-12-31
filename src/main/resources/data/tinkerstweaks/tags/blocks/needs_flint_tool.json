@@ -19,6 +19,7 @@
     "minecraft:deepslate_copper_ore",
     "thermal:deepslate_lead_ore",
     "immersiveengineering:deepslate_ore_lead",
-    "spelunkery:deepslate_lead_ore"
+    {"id": "spelunkery:deepslate_lead_ore", "required": false},
+    {"id": "mekanism:deepslate_lead_ore", "required": false}
   ]
 }

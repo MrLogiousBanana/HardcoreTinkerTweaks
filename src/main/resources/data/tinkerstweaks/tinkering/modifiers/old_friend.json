@@ -1,11 +1,5 @@
 {
   "level_display": "tconstruct:default",
-  "modules": [
-    {
-      "type": "tconstruct:stat_boost",
-      "stat": "tconstruct:mining_speed",
-      "flat": 0.1
-    }
-  ],
+  "modules": [],
   "tooltip_display": "always"
 }

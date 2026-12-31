@@ -34,7 +34,10 @@ public class PartRecipeMixin {
         "broad_axe_head",
         "hammer_head",
         "large_plate",
-        "tough_handle"
+        "tool_handle",
+        "tough_handle",
+        "tool_binding",
+        "tough_binding"
     );
 
     private boolean isDisallowedRecipe(IPartBuilderContainer inv) {
@@ -49,23 +52,35 @@ public class PartRecipeMixin {
                         String matIdStr = mat.getId().toString().toLowerCase();
                         String matPath = mat.getId().getPath().toLowerCase();
 
-                        // 1. Rock restrictions: No stone parts in Part Builder at all
+                        // 0. Banned materials cannot be crafted into any part
+                        if (MaterialConstants.BANNED_MATERIALS.contains(matPath)) {
+                            return true;
+                        }
+
+                        // 1. Rock restrictions: No stone parts in Part Builder at all (except flint)
                         if (matIdStr.contains("rock") || matPath.contains("rock") || matPath.contains("stone")) {
                             if (!matPath.contains("flint") && !matIdStr.contains("flint")) {
                                 return true;
                             }
                         }
 
-                        // 2. Flint restrictions: Small Blade, Broad Blade, Broad Axe, Hammer Head, Large Plate, Adze Head, Tough Handle
+                        // 2. Flint restrictions
                         if (matIdStr.contains("flint") || matPath.contains("flint")) {
                             if (DISALLOWED_FLINT_PARTS.contains(partName)) {
                                 return true;
                             }
                         }
 
-                        // 3. Wood & Bone restrictions: Tool Binding & Tough Binding
+                        // 3. Handles in Part Builder: strictly organic only (metal tough_handle is Smeltery-cast only)
+                        if (partName.equals("tool_handle") || partName.equals("tough_handle")) {
+                            if (!MaterialConstants.isAllowedOrganicHandle(matPath)) {
+                                return true;
+                            }
+                        }
+
+                        // 4. Bindings in Part Builder: strictly soft/flexible materials only
                         if (partName.equals("tool_binding") || partName.equals("tough_binding")) {
-                            if (MaterialConstants.ALLOWED_HANDLE_MATERIALS.contains(matPath) || matPath.endsWith("_wood") || matPath.endsWith("_bone") || matPath.contains("wood") || matPath.contains("bone")) {
+                            if (!MaterialConstants.isAllowedBinding(matPath)) {
                                 return true;
                             }
                         }

@@ -11,8 +11,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.TieredItem;
-import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ToolActions;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -20,33 +18,56 @@ import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
+import slimeknights.tconstruct.common.TinkerTags;
+import slimeknights.tconstruct.library.tools.item.IModifiable;
 
 @Mod.EventBusSubscriber(modid = TetraTinkersTweaks.MOD_ID)
 public class VanillaNerfEventHandler {
 
     /**
-     * Checks if the item is a standard vanilla/non-modular tool that should be nerfed.
+     * Checks if an item belongs to a supported modular tool system (Tinkers' Construct + addons, or Tetra + addons).
+     * Never hard-imports Tetra classes so the mod runs cleanly when Tetra is not installed.
      */
-    public static boolean isNerfedVanillaTool(ItemStack stack) {
+    public static boolean isModularTool(ItemStack stack) {
         if (stack.isEmpty()) return false;
         Item item = stack.getItem();
+        if (item instanceof IModifiable || stack.is(TinkerTags.Items.MODIFIABLE)) {
+            return true;
+        }
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
         if (id != null) {
             String namespace = id.getNamespace();
             if ("tconstruct".equals(namespace) || "tetra".equals(namespace)) {
-                return false;
+                return true;
             }
         }
-        if (item instanceof TieredItem tieredItem) {
-            return tieredItem.getTier() == Tiers.WOOD ||
-                   tieredItem.getTier() == Tiers.STONE ||
-                   tieredItem.getTier() == Tiers.IRON ||
-                   tieredItem.getTier() == Tiers.GOLD ||
-                   tieredItem.getTier() == Tiers.DIAMOND ||
-                   tieredItem.getTier() == Tiers.NETHERITE;
+        Class<?> cls = item.getClass();
+        while (cls != null && cls != Object.class) {
+            if (cls.getName().startsWith("se.mickelus.tetra.")) {
+                return true;
+            }
+            for (Class<?> iface : cls.getInterfaces()) {
+                if (iface.getName().startsWith("se.mickelus.tetra.")) {
+                    return true;
+                }
+            }
+            cls = cls.getSuperclass();
+        }
+        return false;
+    }
+
+    /**
+     * Checks if the item is a standard vanilla/non-modular tool that should be nerfed.
+     */
+    public static boolean isNerfedVanillaTool(ItemStack stack) {
+        if (stack.isEmpty() || isModularTool(stack)) return false;
+        Item item = stack.getItem();
+        if (item == Items.WOODEN_HOE) {
+            return false; // Wooden hoe is permitted for early farming
         }
         return item instanceof DiggerItem || item instanceof SwordItem;
     }
@@ -55,33 +76,18 @@ public class VanillaNerfEventHandler {
      * Checks if the item is a nerfed vanilla/non-modular sword.
      */
     public static boolean isNerfedVanillaSword(ItemStack stack) {
-        if (stack.isEmpty()) return false;
-        Item item = stack.getItem();
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
-        if (id != null) {
-            String namespace = id.getNamespace();
-            if ("tconstruct".equals(namespace) || "tetra".equals(namespace)) {
-                return false;
-            }
-        }
-        return item instanceof SwordItem;
+        if (stack.isEmpty() || isModularTool(stack)) return false;
+        return stack.getItem() instanceof SwordItem;
     }
 
     /**
-     * Checks if the item is a nerfed hoe (all hoes EXCEPT wooden hoe).
+     * Checks if the item is a nerfed hoe (all non-modular hoes EXCEPT wooden hoe).
      */
     public static boolean isNerfedVanillaHoe(ItemStack stack) {
-        if (stack.isEmpty()) return false;
+        if (stack.isEmpty() || isModularTool(stack)) return false;
         Item item = stack.getItem();
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
-        if (id != null) {
-            String namespace = id.getNamespace();
-            if ("tconstruct".equals(namespace) || "tetra".equals(namespace)) {
-                return false;
-            }
-        }
         if (item == Items.WOODEN_HOE) {
-            return false; // Wooden hoe is permitted for early farming
+            return false;
         }
         return item instanceof HoeItem;
     }
@@ -92,7 +98,6 @@ public class VanillaNerfEventHandler {
         if (player != null && !player.isCreative()) {
             ItemStack mainHand = player.getMainHandItem();
             if (isNerfedVanillaTool(mainHand)) {
-                // Set speed to ultra-slow (slower than bare fist)
                 event.setNewSpeed(0.05f);
             }
         }
@@ -105,7 +110,6 @@ public class VanillaNerfEventHandler {
             ItemStack mainHand = player.getMainHandItem();
             if (isNerfedVanillaTool(mainHand)) {
                 if (event.getLevel() instanceof Level level) {
-                    // Destroy block with particle effects and break sound, but with ZERO item drops
                     level.destroyBlock(event.getPos(), false, player);
                 }
                 event.setCanceled(true);
@@ -118,7 +122,6 @@ public class VanillaNerfEventHandler {
         if (event.getSource().getEntity() instanceof Player player && !player.isCreative()) {
             ItemStack mainHand = player.getMainHandItem();
             if (isNerfedVanillaSword(mainHand)) {
-                // Reduce damage to zero
                 event.setAmount(0.0f);
                 event.setCanceled(true);
             }
@@ -130,7 +133,6 @@ public class VanillaNerfEventHandler {
         if (event.getToolAction() == ToolActions.HOE_TILL) {
             ItemStack held = event.getHeldItemStack();
             if (isNerfedVanillaHoe(held)) {
-                // Disable tilling for non-wooden hoes
                 event.setCanceled(true);
             }
         }
@@ -142,8 +144,8 @@ public class VanillaNerfEventHandler {
         if (player != null && !player.isCreative()) {
             ItemStack held = event.getItemStack();
             if (isNerfedVanillaHoe(held)) {
-                // Cancel block interaction if trying to till soil
-                event.setCanceled(true);
+                // Deny using the hoe item itself while still allowing opening chests/doors/tables
+                event.setUseItem(Event.Result.DENY);
             }
         }
     }

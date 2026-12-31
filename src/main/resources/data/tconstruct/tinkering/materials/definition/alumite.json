@@ -1,5 +1,7 @@
 {
-  "redirect": {
-    "id": "tinkerstweaks:alumite"
-  }
+  "redirect": [
+    {
+      "id": "tinkerstweaks:alumite"
+    }
+  ]
 }

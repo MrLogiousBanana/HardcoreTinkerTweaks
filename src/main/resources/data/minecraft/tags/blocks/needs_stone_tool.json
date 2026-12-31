@@ -34,6 +34,7 @@
     "#forge:ores/zinc",
     "#forge:storage_blocks/zinc",
     "#forge:ores/tin",
-    "#forge:storage_blocks/tin"
+    "#forge:storage_blocks/tin",
+    {"id": "immersiveengineering:deepslate_ore_aluminum", "required": false}
   ]
 }

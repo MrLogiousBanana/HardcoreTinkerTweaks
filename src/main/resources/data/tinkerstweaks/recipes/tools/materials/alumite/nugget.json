@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "tag": "forge:nuggets/alumite"
+  },
+  "material": "tinkerstweaks:alumite",
+  "needed": 9,
+  "value": 1
+}
