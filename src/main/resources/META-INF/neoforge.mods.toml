@@ -32,10 +32,3 @@ config="tinkerstweaks.mixins.json"
     versionRange="[0,)"
     ordering="AFTER"
     side="BOTH"
-
-[[dependencies.${mod_id}]]
-    modId="tetra"
-    type="optional"
-    versionRange="[6.13,)"
-    ordering="AFTER"
-    side="BOTH"

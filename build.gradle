@@ -10,7 +10,7 @@ version = "${minecraft_version}-${mod_version}"
 group = mod_group_id
 
 base {
-    archivesName = 'tetra_tinkers_tweaks'
+    archivesName = 'iguana_tinker_tweaks'
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -77,17 +77,9 @@ repositories {
 }
 
 dependencies {
-    // Drop the built 1.21.1 jars for Neo Tinkers, Neo Mantle, Tetra (evelant/tetra 1.21), and mutil into libs/
-    // (or publish them to mavenLocal()).
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-    runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
-
     // Local 1.21.1 mod JARs (NeoTinkers/NeoMantle are nested inside bridge wrapper JARs)
     implementation files("libs/NeoTinkers-inner.jar")
     implementation files("libs/NeoMantle-inner.jar")
-    implementation files("libs/tetra-1.21.1-6.13.0.jar")
-    implementation files("libs/mutil-1.21.1-6.3.1.jar")
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

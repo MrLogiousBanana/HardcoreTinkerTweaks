@@ -1,11 +1,4 @@
 {
-  "item.tconstruct.repair_kit": "Сборочный комплект",
-  "pattern.tconstruct.repair_kit": "Сборочный комплект",
-  "item.tconstruct.repair_kit_cast": "Золотая отливка: Сборочный комплект",
-  "item.tconstruct.repair_kit_sand_cast": "Песчаная форма: Сборочный комплект",
-  "item.tconstruct.repair_kit_red_sand_cast": "Красная песчаная форма: Сборочный комплект",
-  "stat.tconstruct.repair_kit": "Сборочный комплект",
-
   "stat.tconstruct.harvest_tier.wood": "Базовый",
   "stat.tconstruct.harvest_tier.minecraft.wood": "Базовый",
   "stat.tconstruct.harvest_tier.flint": "Кремень",

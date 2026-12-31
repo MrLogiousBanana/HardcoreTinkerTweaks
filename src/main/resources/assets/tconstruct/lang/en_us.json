@@ -1,11 +1,4 @@
 {
-  "item.tconstruct.repair_kit": "Assembly Kit",
-  "pattern.tconstruct.repair_kit": "Assembly Kit",
-  "item.tconstruct.repair_kit_cast": "Assembly Kit Cast",
-  "item.tconstruct.repair_kit_sand_cast": "Sand Cast: Assembly Kit",
-  "item.tconstruct.repair_kit_red_sand_cast": "Red Sand Cast: Assembly Kit",
-  "stat.tconstruct.repair_kit": "Assembly Kit",
-
   "stat.tconstruct.harvest_tier.wood": "Basic",
   "stat.tconstruct.harvest_tier.minecraft.wood": "Basic",
   "stat.tconstruct.harvest_tier.flint": "Flint",

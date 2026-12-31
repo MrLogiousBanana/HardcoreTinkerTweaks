@@ -11,7 +11,6 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Tier;
-import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -35,8 +34,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import slimeknights.tconstruct.library.utils.HarvestTiers;
 
-import java.lang.reflect.Method;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -161,25 +158,11 @@ public class RegistryHandler {
     }
 
     public static void registerTiers() {
-        // 1. Register custom tiers with Neo Tinkers' HarvestTiers lookup API
+        // Register custom tiers with Tinkers' HarvestTiers lookup API
         try {
             HarvestTiers.registerLookup(CUSTOM_TIERS_BY_ID::get, CUSTOM_IDS_BY_TIER::get);
         } catch (LinkageError e) {
             TetraTinkersTweaks.LOGGER.warn("HarvestTiers.registerLookup unavailable in this Tinkers' build: {}", e.getMessage());
-        }
-
-        // 2. Optionally register custom tiers with Tetra 1.21.1 HarvestTierRegistry (if installed)
-        try {
-            Class<?> registryClass = Class.forName("se.mickelus.tetra.tools.HarvestTierRegistry");
-            Method registerMethod = registryClass.getMethod("register", Tier.class, ResourceLocation.class, List.class, List.class);
-            registerMethod.invoke(null, TINKERS_FLINT, FLINT_TIER_ID, List.of(Tiers.WOOD), List.of(Tiers.STONE));
-            registerMethod.invoke(null, TINKERS_TIN, TIN_TIER_ID, List.of(Tiers.IRON), List.of(Tiers.DIAMOND));
-            registerMethod.invoke(null, TINKERS_COBALT, COBALT_TIER_ID, List.of(Tiers.DIAMOND), List.of(Tiers.NETHERITE));
-            TetraTinkersTweaks.LOGGER.info("Registered custom harvest tiers with Tetra HarvestTierRegistry");
-        } catch (ClassNotFoundException ignored) {
-            // Tetra is optional
-        } catch (Exception e) {
-            TetraTinkersTweaks.LOGGER.error("Failed to register custom harvest tiers with Tetra HarvestTierRegistry", e);
         }
     }
 
