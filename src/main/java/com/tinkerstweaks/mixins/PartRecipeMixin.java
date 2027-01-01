@@ -57,28 +57,21 @@ public class PartRecipeMixin {
                             return true;
                         }
 
-                        // 1. Rock restrictions: No stone parts in Part Builder at all (except flint)
-                        if (matIdStr.contains("rock") || matPath.contains("rock") || matPath.contains("stone")) {
-                            if (!matPath.contains("flint") && !matIdStr.contains("flint")) {
-                                return true;
-                            }
-                        }
-
-                        // 2. Flint restrictions
+                        // 1. Flint restrictions (regular stone parts are allowed as casting molds; assembled stone tools shatter on use)
                         if (matIdStr.contains("flint") || matPath.contains("flint")) {
                             if (DISALLOWED_FLINT_PARTS.contains(partName)) {
                                 return true;
                             }
                         }
 
-                        // 3. Handles in Part Builder: strictly organic only (metal tough_handle is Smeltery-cast only)
+                        // 2. Handles in Part Builder: strictly organic only (metal tough_handle is Smeltery-cast only)
                         if (partName.equals("tool_handle") || partName.equals("tough_handle")) {
                             if (!MaterialConstants.isAllowedOrganicHandle(matPath)) {
                                 return true;
                             }
                         }
 
-                        // 4. Bindings in Part Builder: strictly soft/flexible materials only
+                        // 3. Bindings in Part Builder: strictly soft/flexible materials only
                         if (partName.equals("tool_binding") || partName.equals("tough_binding")) {
                             if (!MaterialConstants.isAllowedBinding(matPath)) {
                                 return true;

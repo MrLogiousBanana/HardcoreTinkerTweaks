@@ -12,7 +12,7 @@ Hardcore progression inspired by classic **Iguana's Tinker Tweaks (1.7.10)**, ad
   - Swapping a pickaxe head resets XP and strips `Honed`; swapping handles or bindings preserves progress.
   - Non-pickaxe harvest tools receive their full nominal tier immediately (and recalculate on head swap).
 - **Part crafting & casting restrictions**:
-  - No stone parts in the Part Builder (except flint pickaxe/axe/arrow parts); rock weapons shatter on attack.
+  - Regular stone parts are craftable in the Part Builder as casting molds for Gold/Sand Casts; assembled stone tools shatter on use (mining & combat), returning their parts. Flint is restricted to early pickaxe/axe/arrow parts.
   - Basic `tool_handle` is organic-only (wood, bamboo, bone, etc.); metal `tough_handle` is Smeltery-cast only.
   - `tool_binding` and `tough_binding` are flexible-only (string, vine, leather, slimeskin, hides, etc.).
   - Banned junk materials (`livingrock`, `whitestone`, `seared_stone`, `scorched_stone`) are hidden without breaking TC3 tags or redirects.
