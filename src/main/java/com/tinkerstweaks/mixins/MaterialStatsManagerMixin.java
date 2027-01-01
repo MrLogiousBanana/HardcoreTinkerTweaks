@@ -38,8 +38,8 @@ public class MaterialStatsManagerMixin {
         PRESET_TIERS.put("lead", "tinkerstweaks:flint");
         STAT_OVERRIDES.put("lead", new HeadStatsConfig(200, 2.7, null));
 
-        PRESET_TIERS.put("rock", "tinkerstweaks:flint");
-        STAT_OVERRIDES.put("rock", new HeadStatsConfig(130, 4.0, 1.0));
+        PRESET_TIERS.put("rock", "minecraft:wood");
+        STAT_OVERRIDES.put("rock", new HeadStatsConfig(60, 1.0, 0.5));
 
         PRESET_TIERS.put("rose_gold", "tinkerstweaks:flint");
         STAT_OVERRIDES.put("rose_gold", new HeadStatsConfig(100, null, null));

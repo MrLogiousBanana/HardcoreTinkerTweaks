@@ -3,9 +3,10 @@
 
   "message.tinkerstweaks.level_up": "Ваш инструмент %s повысил свой уровень добычи!",
   "message.tinkerstweaks.modifier_lost": "Модификатор заточки был сброшен из-за модификации деталей инструмента!",
-  "message.tinkerstweaks.stone_shatter": "Крак! Каменное оружие разлетелось на куски при ударе, нанеся лишь легкий ушиб!",
+  "message.tinkerstweaks.stone_shatter": "Крак! Каменный инструмент разлетелся на куски при использовании — детали выпали рядом!",
   "tooltip.tinkerstweaks.vanilla_nerfed": "§c⚠ Используется только для крафта",
-  "tooltip.tinkerstweaks.fragile_stone": "Хрупкое: расколется при атаке",
+  "tooltip.tinkerstweaks.fragile_stone": "Хрупкое: расколется при использовании (только для литейных форм)",
+  "tooltip.tinkerstweaks.stone_mold_part": "Болванка для формы: используйте с золотом или песком на литейном столе",
   "tooltip.tinkerstweaks.xp_progress": "Опыт добычи: %s/%s",
   "tooltip.tinkerstweaks.xp_max": "Опыт добычи: Заточен (MAX)",
 

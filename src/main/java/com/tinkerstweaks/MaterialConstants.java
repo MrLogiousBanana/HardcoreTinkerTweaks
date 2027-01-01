@@ -24,12 +24,12 @@ public class MaterialConstants {
     );
 
     /**
-     * Materials that are strictly handles / organic (or fragile rock) and cannot have a mining head.
+     * Materials that are strictly organic/handles and cannot have a mining head.
      */
     public static final Set<String> HANDLE_ONLY_MATERIALS = Set.of(
         "wood", "bamboo", "bone", "necrotic_bone", "venombone", "blazing_bone", "blazewood",
         "treated_wood", "slimewood", "plated_slimewood", "ironwood", "nahuatl",
-        "livingwood", "dreamwood", "archwood", "skyroot", "smogstem_wood", "smogstem", "wigglewood", "yggdrasil", "chorus", "rock"
+        "livingwood", "dreamwood", "archwood", "skyroot", "smogstem_wood", "smogstem", "wigglewood", "yggdrasil", "chorus"
     );
 
     /**

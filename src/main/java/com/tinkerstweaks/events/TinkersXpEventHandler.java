@@ -280,6 +280,9 @@ public class TinkersXpEventHandler {
             if (!hasHeadPart(toolStack)) {
                 return false;
             }
+            if (hasRockMaterial(toolStack)) {
+                return false;
+            }
 
             String headSig = getHeadMaterialsSignature(toolStack);
             CompoundTag tag = tool.getOrCreateTag();
@@ -456,6 +459,19 @@ public class TinkersXpEventHandler {
 
         if (!isTinkersTool(tool)) return;
 
+        // Fragile stone tools (casting molds only) shatter on any mining attempt with zero drops
+        try {
+            ToolStack rockCheck = ToolStack.copyFrom(tool);
+            if (hasRockMaterial(rockCheck)) {
+                if (event.getLevel() instanceof Level level) {
+                    level.destroyBlock(event.getPos(), false, player);
+                }
+                shatterStoneTool(player, tool);
+                event.setCanceled(true);
+                return;
+            }
+        } catch (Exception ignored) {}
+
         // Check Pickadze mining ore -> destroy with zero drops
         if (isPickadze(tool) && isOreBlock(event.getState())) {
             if (event.getLevel() instanceof Level level) {
@@ -532,6 +548,15 @@ public class TinkersXpEventHandler {
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack tool = event.getItemStack();
+        if (tool.isEmpty()) return;
+
+        if (tool.getItem() instanceof IToolPart part) {
+            if (String.valueOf(part.getMaterial(tool)).contains("rock")) {
+                event.getToolTip().add(Component.translatable("tooltip.tinkerstweaks.stone_mold_part").withStyle(ChatFormatting.GRAY));
+            }
+            return;
+        }
+
         if (!isTinkersTool(tool)) return;
 
         try {

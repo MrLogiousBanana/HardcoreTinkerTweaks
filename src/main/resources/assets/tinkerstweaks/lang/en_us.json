@@ -3,9 +3,10 @@
 
   "message.tinkerstweaks.level_up": "Your %s has increased its mining level!",
   "message.tinkerstweaks.modifier_lost": "Mining level modifier was reset due to tool part modification!",
-  "message.tinkerstweaks.stone_shatter": "Crack! Your stone weapon shattered on impact, dealing only a light bruise!",
+  "message.tinkerstweaks.stone_shatter": "Crack! Your stone tool shattered on use, dropping its parts!",
   "tooltip.tinkerstweaks.vanilla_nerfed": "§c⚠ Crafting Material Only",
-  "tooltip.tinkerstweaks.fragile_stone": "Fragile: shatters on attack",
+  "tooltip.tinkerstweaks.fragile_stone": "Fragile: shatters on use (for casting molds only)",
+  "tooltip.tinkerstweaks.stone_mold_part": "Casting Mold: use with Gold or Sand on a Casting Table",
   "tooltip.tinkerstweaks.xp_progress": "Mining XP: %s/%s",
   "tooltip.tinkerstweaks.xp_max": "Mining XP: Honed (MAX)",
 
