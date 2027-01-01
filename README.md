@@ -1,8 +1,8 @@
-# Iguana Tinker Tweaks
+# Hardcore Tinker Tweaks
 
-Classic **Iguana's Tinker Tweaks (1.7.10)** progression adapted for **Tinkers' Construct 3** (`1.20.1` Forge) and **NeoTinkers** (`1.21.1` NeoForge).
+Hardcore progression inspired by classic **Iguana's Tinker Tweaks (1.7.10)**, adapted for **Tinkers' Construct 3** (`1.20.1` Forge) and **NeoTinkers** (`1.21.1` NeoForge).
 
-> **Note:** Mod ID remains `tinkerstweaks`. Tetra integration is currently paused and preserved on the `feature/tetra-1.20.1` and `feature/tetra-1.21.1` branches for the future *Iguana Tool Tweaks* release.
+> **Note:** Mod ID remains `tinkerstweaks`. Tetra integration is currently paused and preserved on the `feature/tetra-1.20.1` and `feature/tetra-1.21.1` branches for future *Hardcore Tool Tweaks* / Tetra integration.
 
 ## Features
 
@@ -35,8 +35,8 @@ Classic **Iguana's Tinker Tweaks (1.7.10)** progression adapted for **Tinkers' C
 
 ## Branches
 
-- `master` — **Minecraft 1.20.1 (Forge)** -> `iguana_tinker_tweaks-1.20.1-1.0.0.jar`
-- `mc-1.21.1` — **Minecraft 1.21.1 (NeoForge)** -> `iguana_tinker_tweaks-1.21.1-1.0.0.jar`
+- `master` — **Minecraft 1.20.1 (Forge)** -> `hardcore_tinker_tweaks-1.20.1-1.0.0.jar`
+- `mc-1.21.1` — **Minecraft 1.21.1 (NeoForge)** -> `hardcore_tinker_tweaks-1.21.1-1.0.0.jar`
 - `feature/tetra-1.20.1` / `feature/tetra-1.21.1` — archived Tetra integration WIP
 
 ## Building
