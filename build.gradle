@@ -10,7 +10,7 @@ version = "${minecraft_version}-${mod_version}"
 group = mod_group_id
 
 base {
-    archivesName = 'iguana_tinker_tweaks'
+    archivesName = 'hardcore_tinker_tweaks'
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)

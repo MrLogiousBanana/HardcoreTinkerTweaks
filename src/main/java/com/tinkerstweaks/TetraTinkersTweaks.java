@@ -20,6 +20,6 @@ public class TetraTinkersTweaks {
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
-        LOGGER.info("Iguana Tinker Tweaks (1.21.1 NeoForge) Setup Started");
+        LOGGER.info("Hardcore Tinker Tweaks (1.21.1 NeoForge) Setup Started");
     }
 }
